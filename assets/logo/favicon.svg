@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="UniHive">
+  <rect width="64" height="64" rx="10" fill="#242424"/>
+  <polygon points="8,44 56,20 56,38 8,62" fill="#F99C1E" transform="translate(0,-6)"/>
+  <text x="32" y="40" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" font-style="italic" text-anchor="middle" fill="#1C1C1C">U</text>
+</svg>

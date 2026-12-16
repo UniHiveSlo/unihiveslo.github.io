@@ -1,0 +1,647 @@
+/* ==========================================================================
+   UniHive — styles.css
+   One CSS file. All design tokens live at the top (brief section 9).
+
+   CORE DESIGN RULE (brief section 2): every structural horizontal edge is
+   tilted exactly 8.12 degrees, rising left -> right. Vertical edges stay
+   vertical. Every piece of page text is rotated as a whole line by
+   that same angle (never skewed letterforms).
+   ========================================================================== */
+
+/* Yellow-title font, supplied by the designer (Sleigher Expanded Italic
+   from the uploaded Sleigher family; licence note kept in assets/fonts/).
+   Only this one file is used by the site — the rest stays in /sleigher. */
+@font-face {
+  font-family: "Sleigher Expanded Italic";
+  src: url("../assets/fonts/sleigher-expanded-italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  /* --- Colours (brief section 3, the only colours used) --- */
+  --yellow: #F99C1E;
+  --yellow-dark: #E78827;
+  --anthracite: #242424;
+  --anthracite-dark: #1C1C1C;
+  --paper: #F2F2F2; /* near-white, only for small UI accents (dots, focus) */
+  --text-grey: #BFBFBF; /* body text on dark: grey, still ~8.4:1 contrast
+                           on anthracite, ~9.3:1 on anthracite-dark */
+
+  /* --- The tilt (brief sections 2.2 / 2.3) --- */
+  --tilt: 8.12deg;
+  --tilt-tan: 0.1427;            /* tan(8.12deg), rounded */
+  --tilt-dir: 1;                 /* 1 = rising to the right, -1 = falling */
+  --skew: calc(var(--tilt-dir) * -8.12deg);
+
+  /* Vertical rise of a full-width tilted edge: width x tan(8.12deg).
+     390px -> ~56px | 768px -> ~110px | 1440px -> ~205px | 1920px -> ~274px */
+  --rise-full: calc(100vw * var(--tilt-tan));
+  --rise-signed: calc(var(--rise-full) * var(--tilt-dir));
+  --slope-start: calc((var(--rise-full) + var(--rise-signed)) / 2);
+  --slope-end: calc((var(--rise-full) - var(--rise-signed)) / 2);
+  --band-clip: polygon(
+    0 var(--slope-start),
+    100% var(--slope-end),
+    100% calc(100% - var(--slope-start)),
+    0 calc(100% - var(--slope-end))
+  );
+
+  /* --- Type (brief section 4): max two families, Slovenian č/š/ž support --- */
+  --font-head: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  --font-body: "Barlow", Arial, Helvetica, sans-serif;
+  /* Yellow titles only: Sleigher Expanded Italic (see @font-face above).
+     The whole title line is also rotated -8.12deg (see heading rules). */
+  --font-title: "Sleigher Expanded Italic", "Arial Black", Arial, sans-serif;
+
+  /* --- Layout --- */
+  --content-max: 1150px;
+}
+
+/* ------------------------------------------------------------------ base */
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 1rem; /* no sticky header anymore */
+}
+
+body {
+  margin: 0;
+  background: var(--anthracite-dark);
+  color: var(--text-grey);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  overflow-x: clip;
+}
+
+img { display: block; max-width: 100%; }
+
+::selection { background: var(--yellow); color: var(--anthracite-dark); }
+
+:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -5rem;
+  z-index: 200;
+  background: var(--yellow);
+  color: var(--anthracite-dark);
+  font-weight: 600;
+  padding: 0.75rem 1.25rem;
+  transition: top 0.2s ease;
+  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform-origin: center center;
+}
+.skip-link:focus { top: 1rem; }
+
+/* --------------------------------------------------------- corner logo */
+/* No header band anymore (per revision): the full uploaded logo, triangle
+   included, sits flush in the top-left corner of the page, over the first
+   photo / page head, and scrolls away with the page. */
+.corner-logo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 50;
+  line-height: 0;
+}
+.corner-logo img {
+  display: block;
+  width: auto;
+  height: 190px;
+}
+@media (max-width: 640px) {
+  .corner-logo img { height: 122px; }
+}
+
+/* ------------------------------------------------------------- carousel */
+.block { position: relative; }
+
+/* Interlocking seams (brief 2.5): each following band is pulled up by
+   exactly one full-width rise, so its top slope lands on the same line
+   as the bottom slope of the band above it. No gaps. */
+.banner { margin-top: calc(var(--rise-full) * -1); }
+.block + .block .carousel { margin-top: calc(var(--rise-full) * -1); }
+/* The first carousel starts at the very top of the page (no header above
+   it anymore); the corner logo sits over its top-left corner. */
+
+.carousel {
+  position: relative;
+  height: calc(clamp(360px, 44vw, 600px) + var(--rise-full));
+  background: var(--anthracite-dark);
+  clip-path: var(--band-clip);
+}
+.carousel-viewport {
+  height: 100%;
+  overflow: hidden;
+}
+.carousel-track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.55s ease;
+}
+.carousel-slide {
+  position: relative;
+  flex: 0 0 100%;
+  height: 100%;
+  margin: 0;
+}
+.carousel-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Yellow seam stripe that follows the tilted edge exactly.
+   It sits on the seam line (mid-edge height = rise/2) and is skewed,
+   so both its edges stay parallel to the 8.12deg seam. */
+.carousel--seam::before,
+.banner::before,
+.footer::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--rise-full) / 2 - 5px);
+  height: 10px;
+  background: var(--yellow);
+  transform: skewY(var(--skew));
+  pointer-events: none;
+  z-index: 5;
+}
+.banner::after,
+.footer::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--rise-full) / 2 + 9px);
+  height: 4px;
+  background: var(--yellow-dark);
+  transform: skewY(var(--skew));
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Carousel controls */
+.carousel-btn {
+  position: absolute;
+  top: 50%;
+  z-index: 6;
+  width: 58px;
+  height: 58px;
+  margin-top: -29px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--anthracite-dark);
+  font-size: 2.4rem;
+  line-height: 1;
+  cursor: pointer;
+  isolation: isolate;
+}
+.carousel-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--yellow);
+  transform: skewY(var(--skew));
+  transition: background 0.25s ease;
+}
+.carousel-btn:hover::before { background: var(--yellow-dark); }
+.carousel-btn span {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform-origin: center center;
+}
+.carousel-btn--prev { left: clamp(0.75rem, 3vw, 2.5rem); }
+.carousel-btn--next { right: clamp(0.75rem, 3vw, 2.5rem); }
+
+.carousel-dots {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--rise-full) / 2 + 1.15rem);
+  display: flex;
+  gap: 0.6rem;
+}
+.carousel-dots button {
+  width: 34px;
+  height: 12px;
+  padding: 0;
+  border: 0;
+  background: var(--paper);
+  opacity: 0.45;
+  transform: skewY(var(--skew));
+  cursor: pointer;
+  transition: opacity 0.25s ease, background 0.25s ease;
+}
+.carousel-dots button:hover { opacity: 0.8; }
+.carousel-dots button.is-active { background: var(--yellow); opacity: 1; }
+
+/* ---------------------------------------------------------------- banner */
+.banner {
+  position: relative;
+  z-index: 2;
+  clip-path: var(--band-clip);
+  /* Top/bottom padding starts with a full rise, so no text can ever
+     touch a tilted edge at any screen width (brief 2.4). */
+  padding: calc(var(--rise-full) + 3.5rem) clamp(1.25rem, 5vw, 4rem)
+           calc(var(--rise-full) + 4.5rem);
+}
+.banner--anthracite { background: var(--anthracite); --card-bg: var(--anthracite-dark); }
+.banner--anthracite-dark { background: var(--anthracite-dark); --card-bg: var(--anthracite); }
+
+.banner-inner { max-width: var(--content-max); margin: 0 auto; }
+
+.banner h2,
+.page-head h1 {
+  /* Yellow titles: Sleigher Expanded Italic (designer-supplied), ALL CAPS,
+     with the whole line of text ROTATED by -8.12deg (rising to the right)
+     on top of the font's own italic slant. inline-block makes the rotation
+     pivot on the actual title text, and the extra bottom margin keeps
+     the lowered left end clear of the paragraph underneath. */
+  display: inline-block;
+  margin: 0 0 calc(1.25rem + min(4.75rem, calc(100vw * 0.07135)));
+  color: var(--yellow);
+  font-family: var(--font-title);
+  font-size: clamp(2.25rem, 5.6vw, 4.3rem);
+  font-weight: 400;
+  font-style: italic;
+  text-transform: uppercase;
+  line-height: 0.95;
+  letter-spacing: 0.005em;
+  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform-origin: center center;
+}
+
+/* Body paragraphs are rotated as whole blocks by -8.12deg, like the titles
+   (per revision: "try to tilt the body text as well"). The larger top
+   margin on .facts below keeps the lowered left end clear of the cards. */
+.lead {
+  margin: 0;
+  max-width: 65ch;
+  font-size: clamp(1.15rem, 2.2vw, 1.35rem);
+  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform-origin: center center;
+}
+
+/* Key-fact cards: skewed background shape, straight text.
+   Extra top/bottom padding keeps the text clear of the sloped edges. */
+.facts {
+  list-style: none;
+  /* Extra top space compensates the rotated .lead paragraph above it,
+     whose left end dips down by about half its width x tan(8.12deg). */
+  margin: calc(2.75rem + min(4rem, calc(100vw * 0.07135))) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 2.75rem 1.25rem;
+}
+.facts li {
+  position: relative;
+  isolation: isolate;
+  padding: 2.5rem 1.5rem 2rem;
+}
+.facts li::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--card-bg);
+  transform: skewY(var(--skew));
+}
+.facts strong {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--yellow);
+  font-family: var(--font-head);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform-origin: center center;
+}
+.facts span {
+  display: block;
+  color: var(--text-grey);
+  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform-origin: center center;
+}
+
+/* --------------------------------------------------------------- button */
+.btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  margin-top: 2.75rem;
+  padding: 1rem 2.4rem;
+  color: var(--anthracite-dark);
+  font-family: var(--font-head);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--yellow);
+  transform: skewY(var(--skew));
+  transition: background 0.25s ease;
+}
+.btn:hover::before,
+.btn:active::before { background: var(--yellow-dark); }
+.btn span {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform-origin: center center;
+}
+
+/* --------------------------------------------------------------- footer */
+.footer {
+  position: relative;
+  z-index: 3;
+  margin-top: calc(var(--rise-full) * -1);
+  background: var(--anthracite-dark);
+  clip-path: polygon(
+    0 var(--slope-start),
+    100% var(--slope-end),
+    100% 100%,
+    0 100%
+  );
+  padding: calc(var(--rise-full) + 3.5rem) clamp(1.25rem, 5vw, 4rem) 3rem;
+}
+.footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 2.5rem;
+}
+.footer-logo {
+  margin: 0 0 0.5rem;
+  color: var(--yellow);
+  font-family: var(--font-head);
+  font-size: 2.6rem;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1;
+  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform-origin: center center;
+}
+.footer-name {
+  margin: 0 0 1.25rem;
+  max-width: 32ch;
+  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform-origin: center center;
+}
+.footer-title {
+  margin: 0 0 1rem;
+  color: var(--yellow);
+  font-family: var(--font-head);
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform-origin: center center;
+}
+.footer-about-link {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  padding: 0.7rem 1.4rem;
+  color: var(--anthracite-dark);
+  font-family: var(--font-head);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.footer-about-link::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--yellow);
+  transform: skewY(var(--skew));
+  transition: background 0.25s ease;
+}
+.footer-about-link:hover::before { background: var(--yellow-dark); }
+.footer-about-link span {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform-origin: center center;
+}
+
+.footer-contact-line {
+  margin-top: 0;
+  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform-origin: center center;
+}
+.placeholder { color: var(--yellow); font-weight: 600; }
+
+.social-list,
+.footer-nav {
+  list-style: none;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.social-list a {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  padding: 0.6rem 1.15rem;
+  color: var(--paper);
+  text-decoration: none;
+}
+.social-list a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--anthracite);
+  transform: skewY(var(--skew));
+  transition: background 0.25s ease;
+}
+.social-list a:hover::before { background: var(--yellow-dark); }
+.social-list a span { color: var(--yellow); font-size: 0.9em; }
+.social-list a .social-text {
+  display: inline-block;
+  color: var(--paper);
+  font-size: 1rem;
+  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform-origin: center center;
+}
+.social-list a .social-text > span { margin-left: 0.35em; }
+
+.footer-nav li {
+  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform-origin: center center;
+}
+.footer-nav a { color: var(--paper); text-decoration: none; font-weight: 500; }
+.footer-nav a:hover { color: var(--yellow); text-decoration: underline; }
+
+.footer-legal {
+  margin-top: 1.75rem;
+  font-size: 0.95rem;
+  color: var(--text-grey);
+  opacity: 0.85;
+  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform-origin: center center;
+}
+
+/* ------------------------------------------------------ about page bits */
+.page-head {
+  position: relative;
+  background: var(--anthracite);
+  clip-path: var(--band-clip);
+  padding: calc(var(--rise-full) + 3rem) clamp(1.25rem, 5vw, 4rem)
+           calc(var(--rise-full) + 3.5rem);
+}
+/* "O nas" is a short title, so its rotated ends dip much less than the
+   long activity titles — it needs less space underneath. */
+.page-head h1 {
+  margin-bottom: calc(1.25rem + min(1.75rem, calc(100vw * 0.03)));
+}
+.band { clip-path: var(--band-clip); position: relative; }
+.band + .band,
+.page-head + .band { margin-top: calc(var(--rise-full) * -1); }
+.band--anthracite { background: var(--anthracite); --card-bg: var(--anthracite-dark); }
+.band--anthracite-dark { background: var(--anthracite-dark); --card-bg: var(--anthracite); }
+.band-inner {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: calc(var(--rise-full) + 3rem) clamp(1.25rem, 5vw, 4rem)
+           calc(var(--rise-full) + 3.5rem);
+}
+.band h2 {
+  /* Same treatment as the main yellow titles: Sleigher Expanded Italic,
+     ALL CAPS, whole line rotated -8.12deg, extra space underneath. */
+  display: inline-block;
+  margin: 0 0 calc(1rem + min(3.25rem, calc(100vw * 0.06)));
+  color: var(--yellow);
+  font-family: var(--font-title);
+  font-size: clamp(1.85rem, 4vw, 3rem);
+  font-weight: 400;
+  font-style: italic;
+  text-transform: uppercase;
+  line-height: 1;
+  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform-origin: center center;
+}
+/* About-page paragraphs get the same whole-block rotation as .lead;
+   the larger bottom margin keeps following content clear of the dip. */
+.band p {
+  max-width: 70ch;
+  margin: 0 0 calc(1rem + min(4rem, calc(100vw * 0.07135)));
+  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform-origin: center center;
+}
+
+.team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2.75rem 1.25rem; margin-top: 2rem; }
+.team-card {
+  position: relative;
+  isolation: isolate;
+  padding: 2.5rem 1.5rem 2rem;
+}
+.team-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--card-bg);
+  transform: skewY(var(--skew));
+}
+.team-card strong {
+  display: block;
+  color: var(--yellow);
+  font-family: var(--font-head);
+  font-size: 1.3rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 0.35rem;
+  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform-origin: center center;
+}
+.team-card p {
+  margin: 0;
+  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform-origin: center center;
+}
+
+.steps {
+  /* Bottom space compensates each rotated line's lowered left end. */
+  margin: 0 0 calc(1.5rem + min(4rem, calc(100vw * 0.07135)));
+  padding-left: 1.4rem;
+  display: grid;
+  gap: 0.75rem;
+  max-width: 70ch;
+}
+.steps li {
+  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform-origin: center center;
+}
+.band .btn { margin-top: 2rem; }
+
+/* ------------------------------------------------------------ reveal fx */
+/* Entrance follows the tilt line (down-left -> up-right). Only applied
+   when JS is available, so content is never hidden without it. */
+.js .reveal {
+  opacity: 0;
+  transform: translate(-26px, 12px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.js .reveal.is-visible { opacity: 1; transform: none; }
+
+/* ------------------------------------------------------------ responsive */
+@media (max-width: 1024px) {
+  .footer-inner { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  /* Corner logo is 122px tall on phones: keep the About title clear of it. */
+  .page-head { padding-top: calc(var(--rise-full) + 8.5rem); }
+  .carousel { height: calc(clamp(300px, 62vw, 420px) + var(--rise-full)); }
+  .banner, .band-inner {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+  .facts { grid-template-columns: 1fr; }
+  .carousel-btn { width: 48px; height: 48px; margin-top: -24px; font-size: 2rem; }
+}
+
+/* ------------------------------------------------------ reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  .js .reveal { opacity: 1; transform: none; }
+}

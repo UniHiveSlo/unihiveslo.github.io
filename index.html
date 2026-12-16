@@ -1,85 +1,197 @@
 <!DOCTYPE html>
 <html lang="sl">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>UniHive</title>
-    <meta name="description" content="UniHive — spletna stran prihaja kmalu." />
-    <link rel="canonical" href="https://unihive.si/" />
-    <meta name="theme-color" content="#2b2b2b" />
-    <meta name="color-scheme" content="dark" />
-    <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="styles.css" />
-  </head>
-  <body>
-    <div class="stage" id="stage">
-      <!-- Full-bleed atmosphere: always covers the viewport (esp. portrait height). -->
-      <div class="stage-bg" aria-hidden="true">
-        <div class="bg-lettering"></div>
-        <div class="bg-texture" id="bg-texture-a" data-variant="1"></div>
-        <div class="bg-texture is-hidden" id="bg-texture-b" data-variant="2"></div>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>UniHive — Šola monokolesarstva, sobotne fure, nastopi in delavnice</title>
+  <meta name="description" content="UniHive je slovensko društvo za monokolesarstvo: šola monokolesarstva, sobotne skupne fure ter nastopi in delavnice.">
+  <link rel="canonical" href="https://unihive.si/">
+  <meta name="theme-color" content="#242424">
+  <meta name="color-scheme" content="dark">
+
+  <!-- Open Graph (partial — og:image uses a temporary placeholder photo for now) -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="sl_SI">
+  <meta property="og:site_name" content="UniHive">
+  <meta property="og:title" content="UniHive — monokolesarstvo">
+  <meta property="og:description" content="Šola monokolesarstva, sobotne skupne fure ter nastopi in delavnice.">
+  <meta property="og:url" content="https://unihive.si/">
+  <meta property="og:image" content="https://picsum.photos/seed/unihive-nastopi-1/1200/630">
+
+  <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
+
+  <!-- Fonts: Barlow + Barlow Condensed support Slovenian č/š/ž (latin-ext).
+       TODO later: self-host the files in /assets/fonts (see brief, section 4). -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Barlow+Condensed:ital,wght@0,600;0,700;1,700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Preskoči na vsebino</a>
+
+  <!-- No header band (per revision): the full logo sits in the top-left corner -->
+  <a class="corner-logo" href="./" aria-label="UniHive — domov"><img src="assets/logo/logo.svg" alt="" width="195" height="232"></a>
+
+  <main id="main" tabindex="-1">
+
+    <!-- ===================== BLOCK 1: ŠOLA ===================== -->
+    <section class="block" id="sola" aria-labelledby="sola-title">
+      <div class="carousel" data-carousel tabindex="0" role="region" aria-roledescription="vrtiljak fotografij" aria-label="Fotografije: Šola monokolesarstva">
+        <div class="carousel-viewport">
+          <div class="carousel-track">
+            <figure class="carousel-slide" aria-roledescription="diapozitiv" aria-label="1 od 4">
+              <img src="https://picsum.photos/seed/unihive-sola-1/1600/1000" srcset="https://picsum.photos/seed/unihive-sola-1/800/500 800w, https://picsum.photos/seed/unihive-sola-1/1200/750 1200w, https://picsum.photos/seed/unihive-sola-1/1600/1000 1600w" sizes="100vw" width="1600" height="1000" fetchpriority="high" alt="Začasna placeholder fotografija za Šolo monokolesarstva (bo zamenjana z pravo fotografijo)">
+            </figure>
+            <figure class="carousel-slide" aria-hidden="true">
+              <img src="https://picsum.photos/seed/unihive-sola-2/1600/1000" srcset="https://picsum.photos/seed/unihive-sola-2/800/500 800w, https://picsum.photos/seed/unihive-sola-2/1200/750 1200w, https://picsum.photos/seed/unihive-sola-2/1600/1000 1600w" sizes="100vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Začasna placeholder fotografija za Šolo monokolesarstva (bo zamenjana z pravo fotografijo)">
+            </figure>
+            <figure class="carousel-slide" aria-hidden="true">
+              <img src="https://picsum.photos/seed/unihive-sola-3/1600/1000" srcset="https://picsum.photos/seed/unihive-sola-3/800/500 800w, https://picsum.photos/seed/unihive-sola-3/1200/750 1200w, https://picsum.photos/seed/unihive-sola-3/1600/1000 1600w" sizes="100vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Začasna placeholder fotografija za Šolo monokolesarstva (bo zamenjana z pravo fotografijo)">
+            </figure>
+            <figure class="carousel-slide" aria-hidden="true">
+              <img src="https://picsum.photos/seed/unihive-sola-4/1600/1000" srcset="https://picsum.photos/seed/unihive-sola-4/800/500 800w, https://picsum.photos/seed/unihive-sola-4/1200/750 1200w, https://picsum.photos/seed/unihive-sola-4/1600/1000 1600w" sizes="100vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Začasna placeholder fotografija za Šolo monokolesarstva (bo zamenjana z pravo fotografijo)">
+            </figure>
+          </div>
+        </div>
+        <button class="carousel-btn carousel-btn--prev" type="button" aria-label="Prejšnja fotografija"><span aria-hidden="true">‹</span></button>
+        <button class="carousel-btn carousel-btn--next" type="button" aria-label="Naslednja fotografija"><span aria-hidden="true">›</span></button>
+        <div class="carousel-dots" role="group" aria-label="Izbira fotografije"></div>
       </div>
 
-      <div class="frame" id="frame">
-        <!--
-          Artboard: 2586×1844. Visible crop: 1920×1080 centered
-          (offset left 333, top 382). Elements use artboard coordinates.
-        -->
-        <div class="artboard" id="artboard">
-          <img class="corner corner-tl" src="assets/krog_1.svg" alt="" />
-          <img class="corner corner-br" src="assets/krog_2.svg" alt="" />
-
-          <!-- CTA sits under the right yellow banner; does not spin. -->
-          <a
-            class="prijavi-hit"
-            id="prijavi-hit"
-            href="https://forms.gle/LrB7eRt9eWpAZofQ8"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Prijavi se v monošolo zdaj!"
-            tabindex="-1"
-          >
-            <img class="prijavi-shadow" src="assets/prijavi_2026_shadow.svg" alt="" />
-            <img class="prijavi-banner" src="assets/prijavi_2026.svg" alt="" />
-          </a>
-
-          <div class="spin-root" id="spin-root">
-            <div class="banners" id="banners">
-              <img
-                class="banner-shadow"
-                src="assets/rotating_banners_shadows.svg"
-                alt=""
-              />
-              <div class="banner-track banner-track-left" id="banner-track-left">
-                <img class="banner banner-left" id="banner-left" src="assets/banner_left.svg" alt="" />
-                <img
-                  class="banner-text banner-text-left"
-                  id="text-left"
-                  src="assets/spletna_stran.svg"
-                  alt="spletna stran"
-                />
-              </div>
-              <div class="banner-track banner-track-right" id="banner-track-right">
-                <img class="banner banner-right" id="banner-right" src="assets/banner_right.svg" alt="" />
-                <img
-                  class="banner-text banner-text-right"
-                  id="text-right"
-                  src="assets/prihaja_kmalu.svg"
-                  alt="Prihaja kmalu!"
-                />
-              </div>
-            </div>
-          </div>
-
-          <button class="logo-hit" id="logo-hit" type="button" aria-label="UniHive" disabled>
-            <img class="logo-shadow" src="assets/shadow_logo.svg" alt="" />
-            <img class="logo" id="logo" src="assets/logo.svg" alt="UniHive" />
-          </button>
+      <div class="banner banner--anthracite">
+        <div class="banner-inner reveal">
+          <h2 id="sola-title">Šola monokolesarstva</h2>
+          <p class="lead">Prvi koraki na enem kolesu — ali že gladka vožnja naprej? Pri Šoli monokolesarstva se učimo korak za korakom: varno, v svojem tempu in ob podpori skupine. Prideš takšen, kot si; odideš z novim gibanjem, novimi triki in nasmehom.</p>
+          <ul class="facts">
+            <li><strong>Za koga</strong><span>Začetniki in naprednejši kolesarji</span></li>
+            <li><strong>Kdaj in kje</strong><span>[PLACEHOLDER: termin in lokacija]</span></li>
+            <li><strong>Kaj prinesti</strong><span>[PLACEHOLDER: kaj prinesti na vadbo]</span></li>
+            <li><strong>Prijava</strong><span>[PLACEHOLDER: način prijave]</span></li>
+          </ul>
+          <a class="btn" href="#kontakt"><span>Prijavi se</span></a>
         </div>
       </div>
-    </div>
+    </section>
 
-    <h1 class="visually-hidden">UniHive — spletna stran prihaja kmalu</h1>
-    <script src="app.js" defer></script>
-  </body>
+    <!-- ===================== BLOCK 2: FURE ===================== -->
+    <section class="block" id="fure" aria-labelledby="fure-title">
+      <div class="carousel carousel--seam" data-carousel tabindex="0" role="region" aria-roledescription="vrtiljak fotografij" aria-label="Fotografije: Sobotne skupne fure">
+        <div class="carousel-viewport">
+          <div class="carousel-track">
+            <figure class="carousel-slide" aria-roledescription="diapozitiv" aria-label="1 od 4">
+              <img src="https://picsum.photos/seed/unihive-fure-1/1600/1000" srcset="https://picsum.photos/seed/unihive-fure-1/800/500 800w, https://picsum.photos/seed/unihive-fure-1/1200/750 1200w, https://picsum.photos/seed/unihive-fure-1/1600/1000 1600w" sizes="100vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Začasna placeholder fotografija za Sobotne skupne fure (bo zamenjana z pravo fotografijo)">
+            </figure>
+            <figure class="carousel-slide" aria-hidden="true">
+              <img src="https://picsum.photos/seed/unihive-fure-2/1600/1000" srcset="https://picsum.photos/seed/unihive-fure-2/800/500 800w, https://picsum.photos/seed/unihive-fure-2/1200/750 1200w, https://picsum.photos/seed/unihive-fure-2/1600/1000 1600w" sizes="100vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Začasna placeholder fotografija za Sobotne skupne fure (bo zamenjana z pravo fotografijo)">
+            </figure>
+            <figure class="carousel-slide" aria-hidden="true">
+              <img src="https://picsum.photos/seed/unihive-fure-3/1600/1000" srcset="https://picsum.photos/seed/unihive-fure-3/800/500 800w, https://picsum.photos/seed/unihive-fure-3/1200/750 1200w, https://picsum.photos/seed/unihive-fure-3/1600/1000 1600w" sizes="100vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Začasna placeholder fotografija za Sobotne skupne fure (bo zamenjana z pravo fotografijo)">
+            </figure>
+            <figure class="carousel-slide" aria-hidden="true">
+              <img src="https://picsum.photos/seed/unihive-fure-4/1600/1000" srcset="https://picsum.photos/seed/unihive-fure-4/800/500 800w, https://picsum.photos/seed/unihive-fure-4/1200/750 1200w, https://picsum.photos/seed/unihive-fure-4/1600/1000 1600w" sizes="100vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Začasna placeholder fotografija za Sobotne skupne fure (bo zamenjana z pravo fotografijo)">
+            </figure>
+          </div>
+        </div>
+        <button class="carousel-btn carousel-btn--prev" type="button" aria-label="Prejšnja fotografija"><span aria-hidden="true">‹</span></button>
+        <button class="carousel-btn carousel-btn--next" type="button" aria-label="Naslednja fotografija"><span aria-hidden="true">›</span></button>
+        <div class="carousel-dots" role="group" aria-label="Izbira fotografije"></div>
+      </div>
+
+      <div class="banner banner--anthracite-dark">
+        <div class="banner-inner reveal">
+          <h2 id="fure-title">Sobotne skupne fure</h2>
+          <p class="lead">Sobota je za monokolo in skupino. Skupaj odpeljemo že znane poti in odkrivamo nove — v tempu, ki ga zmoremo vsi, s postanki za klepet, fotografijo in še en krog za ovinkom.</p>
+          <ul class="facts">
+            <li><strong>Za koga</strong><span>[PLACEHOLDER: komu so fure namenjene]</span></li>
+            <li><strong>Zborno mesto</strong><span>[PLACEHOLDER: kraj in ura zbora]</span></li>
+            <li><strong>Težavnost</strong><span>[PLACEHOLDER: dolžina in težavnost]</span></li>
+            <li><strong>Oprema</strong><span>[PLACEHOLDER: priporočena oprema]</span></li>
+          </ul>
+          <a class="btn" href="#kontakt"><span>Pridruži se</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== BLOCK 3: NASTOPI ===================== -->
+    <section class="block" id="nastopi" aria-labelledby="nastopi-title">
+      <div class="carousel carousel--seam" data-carousel tabindex="0" role="region" aria-roledescription="vrtiljak fotografij" aria-label="Fotografije: Nastopi in delavnice">
+        <div class="carousel-viewport">
+          <div class="carousel-track">
+            <figure class="carousel-slide" aria-roledescription="diapozitiv" aria-label="1 od 4">
+              <img src="https://picsum.photos/seed/unihive-nastopi-1/1600/1000" srcset="https://picsum.photos/seed/unihive-nastopi-1/800/500 800w, https://picsum.photos/seed/unihive-nastopi-1/1200/750 1200w, https://picsum.photos/seed/unihive-nastopi-1/1600/1000 1600w" sizes="100vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Začasna placeholder fotografija za Nastope in delavnice (bo zamenjana z pravo fotografijo)">
+            </figure>
+            <figure class="carousel-slide" aria-hidden="true">
+              <img src="https://picsum.photos/seed/unihive-nastopi-2/1600/1000" srcset="https://picsum.photos/seed/unihive-nastopi-2/800/500 800w, https://picsum.photos/seed/unihive-nastopi-2/1200/750 1200w, https://picsum.photos/seed/unihive-nastopi-2/1600/1000 1600w" sizes="100vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Začasna placeholder fotografija za Nastope in delavnice (bo zamenjana z pravo fotografijo)">
+            </figure>
+            <figure class="carousel-slide" aria-hidden="true">
+              <img src="https://picsum.photos/seed/unihive-nastopi-3/1600/1000" srcset="https://picsum.photos/seed/unihive-nastopi-3/800/500 800w, https://picsum.photos/seed/unihive-nastopi-3/1200/750 1200w, https://picsum.photos/seed/unihive-nastopi-3/1600/1000 1600w" sizes="100vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Začasna placeholder fotografija za Nastope in delavnice (bo zamenjana z pravo fotografijo)">
+            </figure>
+            <figure class="carousel-slide" aria-hidden="true">
+              <img src="https://picsum.photos/seed/unihive-nastopi-4/1600/1000" srcset="https://picsum.photos/seed/unihive-nastopi-4/800/500 800w, https://picsum.photos/seed/unihive-nastopi-4/1200/750 1200w, https://picsum.photos/seed/unihive-nastopi-4/1600/1000 1600w" sizes="100vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Začasna placeholder fotografija za Nastope in delavnice (bo zamenjana z pravo fotografijo)">
+            </figure>
+          </div>
+        </div>
+        <button class="carousel-btn carousel-btn--prev" type="button" aria-label="Prejšnja fotografija"><span aria-hidden="true">‹</span></button>
+        <button class="carousel-btn carousel-btn--next" type="button" aria-label="Naslednja fotografija"><span aria-hidden="true">›</span></button>
+        <div class="carousel-dots" role="group" aria-label="Izbira fotografije"></div>
+      </div>
+
+      <div class="banner banner--anthracite">
+        <div class="banner-inner reveal">
+          <h2 id="nastopi-title">Nastopi in delavnice</h2>
+          <p class="lead">Monokolo prinese gibanje, ravnotežje in malo cirkuškega utripa — tudi tja, kjer ga nihče ne pričakuje. Nastopimo in delimo znanje na dogodkih, v šolah in pred organizacijami, ki si želijo nekaj drugačnega.</p>
+          <ul class="facts">
+            <li><strong>Za koga</strong><span>Šole, dogodki in organizacije</span></li>
+            <li><strong>Program</strong><span>[PLACEHOLDER: vrste nastopov in delavnic]</span></li>
+            <li><strong>Rezervacija</strong><span>[PLACEHOLDER: kako nas povabiti]</span></li>
+            <li><strong>Reference</strong><span>[PLACEHOLDER: reference]</span></li>
+          </ul>
+          <a class="btn" href="#kontakt"><span>Povabi nas</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="footer" id="kontakt">
+    <div class="footer-inner">
+      <div class="footer-col">
+        <p class="footer-logo">UniHive</p>
+        <p class="footer-name">Športno društvo za ekstremno monokolesarstvo Unihive</p>
+        <p><a class="footer-about-link" href="o-nas.html"><span>O nas</span></a></p>
+      </div>
+
+      <div class="footer-col" aria-labelledby="kontakt-title">
+        <h2 class="footer-title" id="kontakt-title">Kontakt</h2>
+        <p class="footer-contact-line">E-pošta: <span class="placeholder">[PLACEHOLDER: e-pošta društva]</span></p>
+        <ul class="social-list">
+          <li><a href="#" aria-label="Instagram — začasna povezava, bo zamenjana"><span class="social-text">Instagram <span>[PLACEHOLDER]</span></span></a></li>
+          <li><a href="#" aria-label="Facebook — začasna povezava, bo zamenjana"><span class="social-text">Facebook <span>[PLACEHOLDER]</span></span></a></li>
+          <li><a href="#" aria-label="YouTube — začasna povezava, bo zamenjana"><span class="social-text">YouTube <span>[PLACEHOLDER]</span></span></a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h2 class="footer-title">Dejavnosti</h2>
+        <ul class="footer-nav">
+          <li><a href="#sola">Šola monokolesarstva</a></li>
+          <li><a href="#fure">Sobotne skupne fure</a></li>
+          <li><a href="#nastopi">Nastopi in delavnice</a></li>
+        </ul>
+        <p class="footer-legal">[PLACEHOLDER: naslov društva · matična številka]<br>© <span data-year>2026</span> UniHive</p>
+      </div>
+    </div>
+  </footer>
+
+  <noscript>
+    <style>
+      .carousel-viewport { overflow-x: auto; }
+      .carousel-btn, .carousel-dots { display: none; }
+    </style>
+  </noscript>
+
+  <script src="js/main.js" defer></script>
+</body>
 </html>
