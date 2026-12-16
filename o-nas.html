@@ -15,7 +15,7 @@
   <meta property="og:title" content="O nas — UniHive">
   <meta property="og:description" content="Zgodba, ekipa in vrednote slovenskega društva za monokolesarstvo UniHive.">
   <meta property="og:url" content="https://unihive.si/o-nas.html">
-  <meta property="og:image" content="https://picsum.photos/seed/unihive-nastopi-1/1200/630">
+  <meta property="og:image" content="https://images.unsplash.com/photo-1559585198-8c2694b5d132?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=1200&amp;h=630">
 
   <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml">
 
@@ -28,6 +28,21 @@
 
   <!-- No header band (per revision): the full logo sits in the top-left corner -->
   <a class="corner-logo" href="index.html" aria-label="UniHive — domov"><img src="assets/logo/logo.svg" alt="" width="195" height="232"></a>
+
+  <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Odpri meni">
+    <span class="menu-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+  </button>
+  <div id="site-menu" class="site-menu">
+    <nav aria-label="Glavni meni">
+      <ul>
+        <li><a href="index.html#sola">Šola monokolesarstva</a></li>
+        <li><a href="index.html#fure">Sobotne skupne fure</a></li>
+        <li><a href="index.html#nastopi">Nastopi in delavnice</a></li>
+        <li class="site-menu-later"><a href="o-nas.html" aria-current="page">O nas</a></li>
+        <li><a href="galerija.html">Galerija</a></li>
+      </ul>
+    </nav>
+  </div>
 
   <main id="main" tabindex="-1">
     <!-- Page title band -->

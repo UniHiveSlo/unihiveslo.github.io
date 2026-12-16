@@ -4,8 +4,8 @@
 
    CORE DESIGN RULE (brief section 2): every structural horizontal edge is
    tilted exactly 8.12 degrees, rising left -> right. Vertical edges stay
-   vertical. Every piece of page text is rotated as a whole line by
-   that same angle (never skewed letterforms).
+   vertical. Every piece of page text is turned by that same angle
+   using --text-turn, which keeps each block's left edge straight down.
    ========================================================================== */
 
 /* Yellow-title font, supplied by the designer (Sleigher Expanded Italic
@@ -59,6 +59,13 @@
   --tilt-tan: 0.1427;            /* tan(8.12deg), rounded */
   --tilt-dir: 1;                 /* 1 = rising to the right, -1 = falling */
   --skew: calc(var(--tilt-dir) * -8.12deg);
+  /* Text turn: slopes every baseline by -8.12deg (rising to the right)
+     while keeping the left edge of a text block perfectly vertical —
+     each line starts flush under the one above instead of staircasing
+     rightwards, which a plain rotate() does to multi-line text.
+     (skewY by the angle + scaleX by cos(angle) = baselines at exactly
+     tan(8.12deg), left edge and vertical stems stay vertical.) */
+  --text-turn: skewY(calc(var(--tilt-dir) * var(--tilt) * -1)) scaleX(0.98997);
 
   /* Vertical rise of a full-width tilted edge: width x tan(8.12deg).
      390px -> ~56px | 768px -> ~110px | 1440px -> ~205px | 1920px -> ~274px */
@@ -83,6 +90,28 @@
 
   /* --- Layout --- */
   --content-max: 1150px;
+  /* Burger circle. Exactly half of it sits above the top edge of the screen.
+     Middle size, leaning towards the smaller side (per revision). */
+  --menu-size: clamp(6.25rem, 12vw, 10rem);
+  --menu-right: clamp(1.25rem, 4vw, 3rem); /* burger circle's offset from the right edge */
+  /* Overlay scrollbar thumb width. The thumb is a parallelogram
+     (rhomboid): its upper/lower edges tilt at 8.12deg, like the dividers. */
+  --scroll-thumb-w: 7px;
+
+  /* --- Carousel height + title ribbon -----------------------------------
+     The yellow title ribbon sits centered on the seam between the
+     carousel and the banner below it, replacing the old seam stripes.
+     It runs from --ribbon-left to the right page edge; its long edges
+     rise at 8.12deg (same line as the seam), its left end is cut
+     diagonally like in the designer's screenshot (top corner sticks
+     out to the left). --ribbon-thick is the ribbon's vertical thickness;
+     --ribbon-rise is how much its top edge rises across its own width. */
+  --carousel-h: calc(clamp(360px, 44vw, 600px) + var(--rise-full));
+  --title-size: clamp(1.45rem, 6vw, 4.3rem);
+  --ribbon-left: clamp(1.25rem, 14vw, 15rem);
+  --ribbon-thick: calc(var(--title-size) * 1.55 + 0.9rem);
+  --ribbon-end: calc(var(--ribbon-thick) * 0.586); /* diagonal end cut */
+  --ribbon-rise: calc((100vw - var(--ribbon-left)) * var(--tilt-tan));
 }
 
 /* ------------------------------------------------------------------ base */
@@ -104,6 +133,58 @@ body {
   overflow-x: clip;
 }
 
+/* ------------------------------------------------ overlay scrollbar */
+/* Custom scrollbar drawn by main.js: it floats on top of the page at the
+   right edge, so it never takes any width from the content (the page width
+   stays exactly the same whether scrolling or not). It has no track or
+   background — just the thumb shape, visible only while scrolling (and
+   while it has focus or is being dragged), fading away when idle.
+   The native scrollbar is hidden only once JS adds .custom-scroll, so the
+   page keeps a normal scrollbar if JavaScript is off. */
+html.custom-scroll { scrollbar-width: none; }
+html.custom-scroll::-webkit-scrollbar { display: none; }
+html.custom-scroll .site-menu { scrollbar-width: none; }
+html.custom-scroll .site-menu::-webkit-scrollbar { display: none; }
+
+.scrollbar-overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 90; /* under the burger menu (120) and open menu (110) */
+  width: 16px;
+  height: 100%;
+  pointer-events: none;
+}
+.scrollbar-thumb {
+  position: absolute;
+  top: 0;
+  right: 3px;
+  width: var(--scroll-thumb-w);
+  min-height: 48px;
+  /* Drop shadow under the thumb so it lifts off the page content. The
+     shadow sits on this wrapper (no clip-path here, which would clip the
+     shadow away); the visible parallelogram is the skewed inner shape. */
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
+  opacity: 0;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: none; /* dragging the thumb should scroll, not touch-scroll */
+  transition: opacity 0.35s ease;
+}
+/* Rhomboid (parallelogram), not a trapezoid: skewing a rectangle keeps its
+   sides vertical while both upper and lower edges tilt at 8.12deg, like
+   the section dividers. Colour: semi-transparent white. */
+.scrollbar-thumb-shape {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.55);
+  transform: skewY(var(--skew));
+  transition: background 0.2s ease;
+}
+.scrollbar-thumb:hover .scrollbar-thumb-shape { background: rgba(255, 255, 255, 0.85); }
+.scrollbar-overlay.is-scrolling .scrollbar-thumb,
+.scrollbar-overlay:focus-within .scrollbar-thumb { opacity: 1; }
+
 img { display: block; max-width: 100%; }
 
 ::selection { background: var(--yellow); color: var(--anthracite-dark); }
@@ -123,30 +204,172 @@ img { display: block; max-width: 100%; }
   font-weight: 600;
   padding: 0.75rem 1.25rem;
   transition: top 0.2s ease;
-  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform: var(--text-turn);
   transform-origin: center center;
 }
 .skip-link:focus { top: 1rem; }
 
 /* --------------------------------------------------------- corner logo */
 /* No header band anymore (per revision): the full uploaded logo, triangle
-   included, sits flush in the top-left corner of the page, over the first
-   photo / page head, and scrolls away with the page. */
+   included, sits flush in the top-left corner. It is fixed (sticky): it
+   stays in the corner at all times, wherever the visitor scrolls to. */
 .corner-logo {
-  position: absolute;
+  position: fixed;
   top: 0;
   left: 0;
-  z-index: 50;
+  /* Above the menu layer (110) at all times — including during its
+     fade-out — so the logo never disappears underneath it. */
+  z-index: 115;
   line-height: 0;
+  /* Drop shadow following the logo shape, cast onto the content that
+     scrolls underneath it. */
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
 }
 .corner-logo img {
   display: block;
   width: auto;
   height: 190px;
+  transition: height 0.35s ease;
 }
+/* Away from the very top the sticky logo shrinks by 30% (133px / 85px)
+   and stays that smaller size until the visitor returns to the top. */
+body.is-scrolled .corner-logo img { height: 133px; }
+/* Opening the burger menu scales the logo back to full size anywhere. */
+body.is-scrolled.menu-open .corner-logo img { height: 190px; }
 @media (max-width: 640px) {
   .corner-logo img { height: 122px; }
+  body.is-scrolled .corner-logo img { height: 85px; }
+  body.is-scrolled.menu-open .corner-logo img { height: 122px; }
 }
+
+/* ---------------------------------------------------------- burger menu */
+/* A yellow circle at the top. Its middle sits on the top edge of the
+   screen, so exactly half is visible. The burger icon sits in that half. */
+.menu-toggle {
+  position: fixed;
+  top: calc(var(--menu-size) / -2);
+  right: var(--menu-right);
+  z-index: 120;
+  width: var(--menu-size);
+  height: var(--menu-size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--yellow);
+  /* Soft shadow so the yellow half-circle stays readable where it overlaps
+     other yellow elements (ribbons, buttons) instead of melting into them. */
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transition: transform 0.35s ease; /* matches the logo's shrink timing */
+}
+.menu-toggle:hover { background: var(--yellow-dark); }
+/* Same shrinking logic as the sticky logo: full size at the very top,
+   30% smaller anywhere else on the page (scaled about its centre, which
+   sits on the top edge, so the visible half-circle shrinks in place). */
+body.is-scrolled .menu-toggle { transform: scale(0.7); }
+/* Opening the menu scales the burger back to full size anywhere. */
+body.is-scrolled.menu-open .menu-toggle { transform: scale(1); }
+.menu-toggle-icon {
+  position: absolute;
+  left: 50%;
+  /* Middle of the lower half — the half that stays on screen. */
+  top: 75%;
+  /* Icon slightly smaller than before, even though the circle grew. */
+  width: calc(var(--menu-size) * 0.31);
+  height: calc(var(--menu-size) * 0.20);
+  transform: translate(-50%, -50%);
+}
+.menu-toggle-icon span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 16%;
+  border-radius: 3px;
+  background: var(--anthracite-dark);
+  transform-origin: center;
+  transition: transform 0.2s ease, opacity 0.2s ease, top 0.2s ease;
+}
+.menu-toggle-icon span:nth-child(1) { top: 6%; }
+.menu-toggle-icon span:nth-child(2) { top: 42%; }
+.menu-toggle-icon span:nth-child(3) { top: 78%; }
+.menu-toggle[aria-expanded="true"] .menu-toggle-icon span:nth-child(1) {
+  top: 42%;
+  transform: rotate(45deg);
+}
+.menu-toggle[aria-expanded="true"] .menu-toggle-icon span:nth-child(2) { opacity: 0; }
+.menu-toggle[aria-expanded="true"] .menu-toggle-icon span:nth-child(3) {
+  top: 42%;
+  transform: rotate(-45deg);
+}
+
+.site-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch; /* nav spans the full width, so titles can right-align to the burger edge */
+  /* Top padding keeps the titles clear of the half-circle along the top edge.
+     Right padding pushes the text so its right-aligned edge ends exactly at
+     the left edge of the burger half-circle. */
+  padding: calc(var(--menu-size) * 0.5 + 1.25rem)
+           calc(var(--menu-right) + var(--menu-size))
+           clamp(2rem, 6vh, 4rem) clamp(1.5rem, 6vw, 4rem);
+  overflow: auto;
+  background: var(--anthracite-dark);
+  /* Closed state: faded out, non-interactive and out of the tab order.
+     The visibility flip is delayed past the end of the fade, so the
+     fade-out always runs all the way to opacity 0 before it hides.
+     Note: the text position never changes between states (the right
+     padding is the same open or closed), so the contents fade in place
+     instead of sliding sideways. */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.5s ease-in-out, visibility 0s linear 0.55s;
+}
+.site-menu.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.5s ease-in-out, visibility 0s;
+}
+.site-menu ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%; /* right-aligned titles end at the content box's right edge */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.85rem;
+}
+.site-menu a {
+  display: inline-block;
+  color: var(--yellow);
+  font-family: var(--font-title);
+  font-size: clamp(1.55rem, 4.4vw, 3.5rem);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.05;
+  letter-spacing: 0.005em;
+  text-align: right;
+  text-decoration: none;
+  text-transform: uppercase;
+  transform: var(--text-turn);
+  transform-origin: right center;
+}
+.site-menu a:hover,
+.site-menu a:focus-visible,
+.site-menu a[aria-current="page"] { color: var(--paper); }
+.site-menu-later { margin-top: 1.35rem; }
+body.menu-open { overflow: hidden; }
+/* The corner logo stays visible above the open menu (menu is z-index 110). */
+body.menu-open .corner-logo { z-index: 115; }
+/* The menu text always ends at the full-size burger's left edge (the
+   padding in .site-menu above): when the menu opens the burger scales up
+   to meet it, and the text itself never slides sideways. */
 
 /* ------------------------------------------------------------- carousel */
 .block { position: relative; }
@@ -161,9 +384,19 @@ img { display: block; max-width: 100%; }
 
 .carousel {
   position: relative;
-  height: calc(clamp(360px, 44vw, 600px) + var(--rise-full));
+  height: var(--carousel-h);
   background: var(--anthracite-dark);
   clip-path: var(--band-clip);
+}
+/* The first photo goes all the way to the top of the screen. The slanted
+   top used on the other photos left a dark triangle above this one. */
+.block:first-child > .carousel {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--slope-start)),
+    0 calc(100% - var(--slope-end))
+  );
 }
 .carousel-viewport {
   height: 100%;
@@ -185,11 +418,9 @@ img { display: block; max-width: 100%; }
   height: 100%;
   object-fit: cover;
 }
-/* Yellow seam stripe that follows the tilted edge exactly.
-   It sits on the seam line (mid-edge height = rise/2) and is skewed,
-   so both its edges stay parallel to the 8.12deg seam. */
-.carousel--seam::before,
-.banner::before,
+/* Yellow seam stripes removed around the carousels/banners (per revision):
+   the yellow title ribbon on the seam is the border now. The footer keeps
+   its seam stripe, skewed so its edges stay parallel to the 8.12deg seam. */
 .footer::before {
   content: "";
   position: absolute;
@@ -202,7 +433,6 @@ img { display: block; max-width: 100%; }
   pointer-events: none;
   z-index: 5;
 }
-.banner::after,
 .footer::after {
   content: "";
   position: absolute;
@@ -216,22 +446,28 @@ img { display: block; max-width: 100%; }
   z-index: 5;
 }
 
-/* Carousel controls */
+/* Carousel controls: small tilted (skewed) rectangles behind the arrows,
+   bleeding in from the page edges — part of each rectangle falls outside
+   the viewpoint. The arrow centres sit on a line tilted at 8.12deg (the
+   page divisions), so the left arrow is lower than the right one. No dot
+   indicators anymore. */
 .carousel-btn {
   position: absolute;
   top: 50%;
   z-index: 6;
-  width: 58px;
-  height: 58px;
-  margin-top: -29px;
+  transform: translateY(-50%);
+  width: 62px;
+  height: 54px;
   display: grid;
   place-items: center;
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--anthracite-dark);
-  font-size: 2.4rem;
+  color: var(--yellow); /* yellow arrow on the dark rectangle (inverted) */
+  font-size: 2.6rem;
   line-height: 1;
+  /* Drop shadow under the whole tilted rectangle + arrow. */
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
   cursor: pointer;
   isolation: isolate;
 }
@@ -240,43 +476,33 @@ img { display: block; max-width: 100%; }
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: var(--yellow);
+  /* Semi-transparent dark (about 50%), so the photo shows through. */
+  background: rgba(28, 28, 28, 0.5);
   transform: skewY(var(--skew));
   transition: background 0.25s ease;
 }
-.carousel-btn:hover::before { background: var(--yellow-dark); }
+.carousel-btn:hover::before { background: rgba(36, 36, 36, 0.65); }
 .carousel-btn span {
   position: relative;
   z-index: 1;
   display: inline-block;
-  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform: var(--text-turn);
   transform-origin: center center;
 }
-.carousel-btn--prev { left: clamp(0.75rem, 3vw, 2.5rem); }
-.carousel-btn--next { right: clamp(0.75rem, 3vw, 2.5rem); }
-
-.carousel-dots {
-  position: absolute;
-  z-index: 6;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: calc(var(--rise-full) / 2 + 1.15rem);
-  display: flex;
-  gap: 0.6rem;
+.carousel-btn--prev {
+  /* Rectangle bleeds off the left edge; its centre is 15px from the edge
+     ((62px width - 16px bleed) / 2), and sits down the 8.12deg slope.
+     The extra left padding moves the arrow glyph itself a little further
+     in from the edge; the rectangle's position stays exactly the same. */
+  left: -16px;
+  padding-left: 0.7rem; /* glyph between the old two positions (~20px from edge) */
+  top: calc(50% + (50vw - 15px) * var(--tilt-tan));
 }
-.carousel-dots button {
-  width: 34px;
-  height: 12px;
-  padding: 0;
-  border: 0;
-  background: var(--paper);
-  opacity: 0.45;
-  transform: skewY(var(--skew));
-  cursor: pointer;
-  transition: opacity 0.25s ease, background 0.25s ease;
+.carousel-btn--next {
+  right: -16px;
+  padding-right: 0.7rem; /* glyph nudged in from the edge, rectangle fixed */
+  top: calc(50% - (50vw - 15px) * var(--tilt-tan));
 }
-.carousel-dots button:hover { opacity: 0.8; }
-.carousel-dots button.is-active { background: var(--yellow); opacity: 1; }
 
 /* ---------------------------------------------------------------- banner */
 .banner {
@@ -293,14 +519,61 @@ img { display: block; max-width: 100%; }
 
 .banner-inner { max-width: var(--content-max); margin: 0 auto; }
 
-.banner h2,
+/* Title ribbon: sits in the middle of the dividing line between the
+   carousel above and the banner below, so the title itself is the border
+   between the two. The ribbon's long edges run at 8.12deg (the seam line)
+   and its left end is cut diagonally, tip sticking out to the left, like
+   the designer's screenshot. The title text keeps its usual -8.12deg turn
+   (--text-turn, do not touch) and is centered inside the ribbon; letters
+   are anthracite on yellow so they stay readable. */
+.title-banner {
+  position: absolute;
+  z-index: 8;
+  left: var(--ribbon-left);
+  right: 0;
+  /* Center the ribbon on the seam line at its own horizontal center:
+     seam height there = carousel height minus the rise up to that x. */
+  top: calc(var(--carousel-h)
+            - ((100vw + var(--ribbon-left)) / 2 * var(--tilt-tan))
+            - ((var(--ribbon-rise) + var(--ribbon-thick)) / 2));
+  height: calc(var(--ribbon-rise) + var(--ribbon-thick));
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 clamp(1rem, 4vw, 3rem);
+  background: var(--yellow);
+  /* TL -> TR -> BR -> BL: top/bottom edges at 8.12deg, left end cut
+     diagonally (BL sits --ribbon-end to the right of TL). */
+  clip-path: polygon(
+    0 var(--ribbon-rise),
+    100% 0,
+    100% var(--ribbon-thick),
+    var(--ribbon-end) calc(100% - var(--ribbon-end) * var(--tilt-tan))
+  );
+  color: var(--anthracite-dark);
+  font-family: var(--font-title);
+  font-size: var(--title-size);
+  font-weight: 400;
+  font-style: italic;
+  text-transform: uppercase;
+  line-height: 0.95;
+  letter-spacing: 0.005em;
+  text-align: center;
+}
+.title-banner span {
+  display: inline-block;
+  transform: var(--text-turn); /* title rotation: -8.12deg, do not touch */
+  transform-origin: center center;
+}
+
 .page-head h1 {
   /* Yellow titles: Sleigher Expanded Italic (designer-supplied), ALL CAPS,
-     with the whole line of text ROTATED by -8.12deg (rising to the right)
-     on top of the font's own italic slant. inline-block makes the rotation
-     pivot on the actual title text, and the extra bottom margin keeps
-     the lowered left end clear of the paragraph underneath. */
-  display: inline-block;
+     right-aligned, whole line turned by --text-turn (-8.12deg) on top of
+     the font's own italic slant. The bottom margin keeps the turned
+     paragraph underneath clear. */
+  display: block;
+  text-align: right; /* titles sit on the right side of the page */
   margin: 0 0 calc(1.25rem + min(4.75rem, calc(100vw * 0.07135)));
   color: var(--yellow);
   font-family: var(--font-title);
@@ -310,18 +583,18 @@ img { display: block; max-width: 100%; }
   text-transform: uppercase;
   line-height: 0.95;
   letter-spacing: 0.005em;
-  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform: var(--text-turn);
   transform-origin: center center;
 }
 
-/* Body paragraphs are rotated as whole blocks by -8.12deg, like the titles
-   (per revision: "try to tilt the body text as well"). The larger top
-   margin on .facts below keeps the lowered left end clear of the cards. */
+/* Body paragraphs are turned by -8.12deg like the titles, via --text-turn
+   so every line starts flush left (left edge stays vertical). The larger
+   top margin on .facts below keeps the lowered left end clear of the cards. */
 .lead {
   margin: 0;
   max-width: 65ch;
   font-size: clamp(1.15rem, 2.2vw, 1.35rem);
-  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform: var(--text-turn);
   transform-origin: center center;
 }
 
@@ -359,13 +632,13 @@ img { display: block; max-width: 100%; }
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform: var(--text-turn);
   transform-origin: center center;
 }
 .facts span {
   display: block;
   color: var(--text-grey);
-  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform: var(--text-turn);
   transform-origin: center center;
 }
 
@@ -399,7 +672,7 @@ img { display: block; max-width: 100%; }
   position: relative;
   z-index: 1;
   display: inline-block;
-  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform: var(--text-turn);
   transform-origin: center center;
 }
 
@@ -432,13 +705,13 @@ img { display: block; max-width: 100%; }
   font-weight: 600;
   font-style: italic;
   line-height: 1;
-  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform: var(--text-turn);
   transform-origin: center center;
 }
 .footer-name {
   margin: 0 0 1.25rem;
   max-width: 32ch;
-  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform: var(--text-turn);
   transform-origin: center center;
 }
 .footer-title {
@@ -449,7 +722,7 @@ img { display: block; max-width: 100%; }
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform: var(--text-turn);
   transform-origin: center center;
 }
 .footer-about-link {
@@ -479,13 +752,13 @@ img { display: block; max-width: 100%; }
   position: relative;
   z-index: 1;
   display: inline-block;
-  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform: var(--text-turn);
   transform-origin: center center;
 }
 
 .footer-contact-line {
   margin-top: 0;
-  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform: var(--text-turn);
   transform-origin: center center;
 }
 .placeholder { color: var(--yellow); font-weight: 600; }
@@ -523,13 +796,13 @@ img { display: block; max-width: 100%; }
   display: inline-block;
   color: var(--paper);
   font-size: 1rem;
-  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform: var(--text-turn);
   transform-origin: center center;
 }
 .social-list a .social-text > span { margin-left: 0.35em; }
 
 .footer-nav li {
-  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform: var(--text-turn);
   transform-origin: center center;
 }
 .footer-nav a { color: var(--paper); text-decoration: none; font-weight: 500; }
@@ -540,7 +813,7 @@ img { display: block; max-width: 100%; }
   font-size: 0.95rem;
   color: var(--text-grey);
   opacity: 0.85;
-  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform: var(--text-turn);
   transform-origin: center center;
 }
 
@@ -570,9 +843,10 @@ img { display: block; max-width: 100%; }
 }
 .band h2 {
   /* Same treatment as the main yellow titles: Sleigher Expanded Italic,
-     ALL CAPS, whole line rotated -8.12deg, extra space underneath. */
-  display: inline-block;
-  margin: 0 0 calc(1rem + min(3.25rem, calc(100vw * 0.06)));
+     ALL CAPS, right-aligned, whole line turned by --text-turn (-8.12deg). */
+  display: block;
+  text-align: right; /* titles sit on the right side of the page */
+  margin: 0 0 calc(1rem + min(4.5rem, calc(100vw * 0.07135)));
   color: var(--yellow);
   font-family: var(--font-title);
   font-size: clamp(1.85rem, 4vw, 3rem);
@@ -580,15 +854,15 @@ img { display: block; max-width: 100%; }
   font-style: italic;
   text-transform: uppercase;
   line-height: 1;
-  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform: var(--text-turn);
   transform-origin: center center;
 }
-/* About-page paragraphs get the same whole-block rotation as .lead;
-   the larger bottom margin keeps following content clear of the dip. */
+/* About-page paragraphs get the same --text-turn as .lead (flush left
+   edge); the larger bottom margin keeps following content clear. */
 .band p {
   max-width: 70ch;
   margin: 0 0 calc(1rem + min(4rem, calc(100vw * 0.07135)));
-  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform: var(--text-turn);
   transform-origin: center center;
 }
 
@@ -615,12 +889,12 @@ img { display: block; max-width: 100%; }
   letter-spacing: 0.05em;
   text-transform: uppercase;
   margin-bottom: 0.35rem;
-  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform: var(--text-turn);
   transform-origin: center center;
 }
 .team-card p {
   margin: 0;
-  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform: var(--text-turn);
   transform-origin: center center;
 }
 
@@ -633,10 +907,36 @@ img { display: block; max-width: 100%; }
   max-width: 70ch;
 }
 .steps li {
-  transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
+  transform: var(--text-turn);
   transform-origin: center center;
 }
 .band .btn { margin-top: 2rem; }
+
+/* --------------------------------------------------------------- gallery */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
+  margin-top: 1rem;
+}
+.gallery-grid figure {
+  margin: 0;
+  height: 220px;
+  overflow: hidden;
+  container-type: inline-size;
+  /* Same 8.12° edges as the rest of the page: rise = width × tan(8.12°). */
+  clip-path: polygon(
+    0 calc(100cqw * var(--tilt-tan)),
+    100% 0,
+    100% calc(100% - 100cqw * var(--tilt-tan)),
+    0 100%
+  );
+}
+.gallery-grid img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+}
 
 /* ------------------------------------------------------------ reveal fx */
 /* Entrance follows the tilt line (down-left -> up-right). Only applied
@@ -656,13 +956,13 @@ img { display: block; max-width: 100%; }
 @media (max-width: 640px) {
   /* Corner logo is 122px tall on phones: keep the About title clear of it. */
   .page-head { padding-top: calc(var(--rise-full) + 8.5rem); }
-  .carousel { height: calc(clamp(300px, 62vw, 420px) + var(--rise-full)); }
+  :root { --carousel-h: calc(clamp(300px, 62vw, 420px) + var(--rise-full)); }
   .banner, .band-inner {
     padding-left: 1.25rem;
     padding-right: 1.25rem;
   }
   .facts { grid-template-columns: 1fr; }
-  .carousel-btn { width: 48px; height: 48px; margin-top: -24px; font-size: 2rem; }
+  .carousel-btn { font-size: 2.3rem; }
 }
 
 /* ------------------------------------------------------ reduced motion */
