@@ -19,6 +19,31 @@
   font-display: swap;
 }
 
+/* All other text: Poppins Italic, downloaded from Google Fonts and hosted
+   locally in /assets/fonts (full files, including Slovenian č/š/ž).
+   400 = body text, 500 = links, 600 = labels / buttons / small headings. */
+@font-face {
+  font-family: "Poppins";
+  src: url("../assets/fonts/poppins-italic-400.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Poppins";
+  src: url("../assets/fonts/poppins-italic-500.ttf") format("truetype");
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Poppins";
+  src: url("../assets/fonts/poppins-italic-600.ttf") format("truetype");
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+
 :root {
   /* --- Colours (brief section 3, the only colours used) --- */
   --yellow: #F99C1E;
@@ -48,9 +73,10 @@
     0 calc(100% - var(--slope-end))
   );
 
-  /* --- Type (brief section 4): max two families, Slovenian č/š/ž support --- */
-  --font-head: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
-  --font-body: "Barlow", Arial, Helvetica, sans-serif;
+  /* --- Type: titles = Sleigher Expanded Italic (above); everything else =
+     Poppins Italic (local files). 400 body text, 500 links, 600 emphasis. --- */
+  --font-head: "Poppins", Arial, sans-serif;
+  --font-body: "Poppins", Arial, sans-serif;
   /* Yellow titles only: Sleigher Expanded Italic (see @font-face above).
      The whole title line is also rotated -8.12deg (see heading rules). */
   --font-title: "Sleigher Expanded Italic", "Arial Black", Arial, sans-serif;
@@ -72,6 +98,7 @@ body {
   background: var(--anthracite-dark);
   color: var(--text-grey);
   font-family: var(--font-body);
+  font-style: italic; /* Poppins italic for all non-title text */
   font-size: 1.125rem;
   line-height: 1.6;
   overflow-x: clip;
@@ -329,7 +356,7 @@ img { display: block; max-width: 100%; }
   color: var(--yellow);
   font-family: var(--font-head);
   font-size: 1.15rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
@@ -352,7 +379,7 @@ img { display: block; max-width: 100%; }
   color: var(--anthracite-dark);
   font-family: var(--font-head);
   font-size: 1.45rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   text-decoration: none;
@@ -402,7 +429,7 @@ img { display: block; max-width: 100%; }
   color: var(--yellow);
   font-family: var(--font-head);
   font-size: 2.6rem;
-  font-weight: 700;
+  font-weight: 600;
   font-style: italic;
   line-height: 1;
   transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
@@ -419,7 +446,7 @@ img { display: block; max-width: 100%; }
   color: var(--yellow);
   font-family: var(--font-head);
   font-size: 1.6rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   transform: rotate(calc(var(--tilt-dir) * var(--tilt) * -1));
@@ -433,7 +460,7 @@ img { display: block; max-width: 100%; }
   color: var(--anthracite-dark);
   font-family: var(--font-head);
   font-size: 1.25rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   text-decoration: none;
@@ -477,6 +504,7 @@ img { display: block; max-width: 100%; }
   isolation: isolate;
   display: inline-block;
   padding: 0.6rem 1.15rem;
+  font-weight: 500;
   color: var(--paper);
   text-decoration: none;
 }
@@ -580,6 +608,7 @@ img { display: block; max-width: 100%; }
 }
 .team-card strong {
   display: block;
+  font-weight: 600;
   color: var(--yellow);
   font-family: var(--font-head);
   font-size: 1.3rem;
