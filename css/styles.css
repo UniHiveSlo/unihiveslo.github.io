@@ -387,6 +387,12 @@ body.menu-open .corner-logo { z-index: 115; }
   height: var(--carousel-h);
   background: var(--anthracite-dark);
   clip-path: var(--band-clip);
+  /* Clips the arrow buttons where they bleed past the screen edges.
+     Without this the page becomes 16px wider than the screen, which
+     lets the browser scroll sideways a touch and shifts all content
+     away from the right edge (visible on wide screens). The clipped
+     part is off-screen anyway, so nothing looks different. */
+  overflow: hidden;
 }
 /* The first photo goes all the way to the top of the screen. The slanted
    top used on the other photos left a dark triangle above this one. */
@@ -509,6 +515,7 @@ body.menu-open .corner-logo { z-index: 115; }
   position: relative;
   z-index: 2;
   clip-path: var(--band-clip);
+  overflow: hidden; /* clips the coach card background where it bleeds off the left edge */
   /* Top/bottom padding starts with a full rise, so no text can ever
      touch a tilted edge at any screen width (brief 2.4). */
   padding: calc(var(--rise-full) + 3.5rem) clamp(1.25rem, 5vw, 4rem)
@@ -516,6 +523,16 @@ body.menu-open .corner-logo { z-index: 115; }
 }
 .banner--anthracite { background: var(--anthracite); --card-bg: var(--anthracite-dark); }
 .banner--anthracite-dark { background: var(--anthracite-dark); --card-bg: var(--anthracite); }
+/* Šola banner: less empty space under the PRIJAVI SE button before the
+   next section's photo (the full rise is still kept, so the button never
+   touches the slanted bottom edge). */
+#sola .banner { padding-bottom: var(--rise-full); }
+/* On very wide screens the content sits far enough from the left edge
+   that the space under the button can shrink a bit more without the
+   button touching the slanted bottom edge. */
+@media (min-width: 1400px) {
+  #sola .banner { padding-bottom: calc(var(--rise-full) - 1.5rem); }
+}
 
 .banner-inner { max-width: var(--content-max); margin: 0 auto; }
 
@@ -592,10 +609,350 @@ body.menu-open .corner-logo { z-index: 115; }
    top margin on .facts below keeps the lowered left end clear of the cards. */
 .lead {
   margin: 0;
-  max-width: 65ch;
+  /* Narrower than the original 65ch, cut from the right; left edge stays put. */
+  max-width: 52ch;
   font-size: clamp(1.15rem, 2.2vw, 1.35rem);
   transform: var(--text-turn);
   transform-origin: center center;
+}
+/* Call-to-action sentence inside the lead paragraph ("Prijave so odprte!"):
+   yellow and bold, underlined on hover/focus, same form link as the button. */
+.lead a {
+  color: var(--yellow);
+  font-weight: 600;
+  text-decoration: none;
+}
+.lead { color: var(--yellow); } /* intro descriptions above the grey cards */
+.lead a:hover,
+.lead a:focus-visible { text-decoration: underline; }
+
+/* Teacher card (Šola section): slanted card like the fact cards, with a
+   parallelogram-clipped photo on the left and turned text beside it. */
+.teacher {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center; /* text + photo sit together as one centred pair */
+  gap: 1.5rem;
+  max-width: 51rem; /* narrower card background, centred in the banner */
+  margin-inline: auto;
+  margin-top: 3rem; /* clears the turned lead paragraph's dipped left end */
+  padding: 2.75rem 1.75rem; /* taller card background; text starts lower */
+}
+.teacher::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  left: -100vw; /* grey background extends off the left edge of the screen (clipped by the banner) */
+  /* Widening a skewed box would slide its slanted edges up; shifting the
+     whole box down by the same amount keeps both edges exactly on their
+     previous lines, just prolonged. */
+  top: calc(50vw * var(--tilt-tan));
+  bottom: calc((50vw * var(--tilt-tan) * -1) + 1.5rem); /* a touch shorter than the full compensation */
+  z-index: -1;
+  background: var(--card-bg);
+  transform: skewY(var(--skew));
+}
+.teacher-photo {
+  flex: 0 0 auto;
+  order: 2; /* photo sits to the right of the text (DOM order is photo first) */
+  align-self: flex-start;
+  margin: 0;
+  margin-top: -9.5rem; /* lifted up so it sticks out well over the card's top edge */
+  --teacher-photo-w: 260px;
+  width: var(--teacher-photo-w);
+  line-height: 0;
+  position: relative;
+}
+.teacher-photo img {
+  width: 100%;
+  height: 320px;
+  object-fit: cover;
+  object-position: 50% 20%; /* keep the coach's face in frame (portrait photo) */
+  /* Parallelogram clip: top/bottom edges at 8.12deg like the dividers.
+     The rise is the photo width times tan(8.12deg), so the slope stays
+     exactly 8.12deg at any photo size. */
+  clip-path: polygon(0 calc(var(--teacher-photo-w) * var(--tilt-tan)), 100% 0, 100% calc(100% - var(--teacher-photo-w) * var(--tilt-tan)), 0 100%);
+}
+/* Soft shadow under the photo, like under the burger menu — but only
+   inside the coach card's grey box: this layer is clipped to the part of
+   the photo that lies inside the card (below its slanted top edge), so
+   no shadow falls on the banner above the box. The black shape sits
+   exactly under the photo, hidden by it; only its shadow shows. */
+.teacher-photo-shadow {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 40%, 100% 28%, 100% 100%, 0 100%);
+}
+.teacher-photo-shadow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #000;
+  clip-path: polygon(0 calc(var(--teacher-photo-w) * var(--tilt-tan)), 100% 0, 100% calc(100% - var(--teacher-photo-w) * var(--tilt-tan)), 0 100%);
+  filter: drop-shadow(0 16px 12px rgba(0, 0, 0, 0.85));
+}
+.teacher-text h3 {
+  margin: 0 0 0.5rem;
+  color: var(--text-grey);
+  font-family: var(--font-head);
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transform: var(--text-turn);
+  transform-origin: center center;
+}
+.teacher-text { text-align: right; margin-top: 1rem; /* text sits a bit lower in the card */ }
+.teacher-text p {
+  margin: 0;
+  max-width: 54ch;
+  color: var(--text-grey); /* same grey as the coach's name */
+  font-size: 0.95rem; /* a little smaller than body text */
+  transform: var(--text-turn);
+  transform-origin: center center;
+}
+/* Šola details below the coach card: simple stacked title + text items in
+   the same turned-paragraph style as the lead above the coach (no cards).
+   Both title and text span the full 52ch width and turn around the same
+   centre, so their left edges stay on one vertical line. */
+.sola-details {
+  margin-top: 4.75rem;
+  max-width: 52ch;
+  display: flex;
+  flex-direction: column;
+  gap: 3.25rem;
+}
+.sola-detail h3 {
+  margin: 0 0 1rem;
+  color: var(--yellow);
+  font-family: var(--font-head);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transform: var(--text-turn);
+  transform-origin: center center;
+}
+.sola-detail p {
+  margin: 0;
+  color: var(--text-grey);
+  font-size: 1.05rem;
+  transform: var(--text-turn);
+  transform-origin: center center;
+}
+.sola-details + .btn { margin-top: 6rem; }
+/* Button under the intro text: same generous space as between the
+   banner seam and the intro text itself (scales with the slope). */
+.lead + .btn { margin-top: calc(var(--rise-full) * 0.45 + 2rem); }
+
+/* Fure calendar: minimal yellow wireframe day boxes under the last
+   "Pridruži se" button, tilted 8.12deg like everything else. Days are
+   filled in by main.js from today to the coming Saturday; the Saturday
+   box is filled yellow and carries the time and location. */
+.fure-calendar { margin-top: 4.5rem; }
+.fure-calendar-days {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 1.25rem;
+}
+.fure-calendar-day {
+  position: relative;
+  isolation: isolate;
+  padding: 2.1rem 1rem 1.9rem; /* tall page: a rhomboid, not a wide strip */
+  text-align: center;
+}
+.fure-calendar-day::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 2px solid var(--yellow);
+  transform: skewY(var(--skew));
+}
+.fure-calendar-day.is-saturday::before { background: var(--yellow); }
+/* Title above the calendar, in the same turned style as detail titles. */
+.fure-calendar-title {
+  max-width: 36rem;
+  margin: 0 0 3.5rem; /* clear of the turned title's dipped left end and the spiral rings */
+  color: var(--yellow);
+  font-family: var(--font-head);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transform: var(--text-turn);
+  transform-origin: center center;
+}
+/* One Saturday page only, with a sheet behind it peeking out at the
+   bottom-right, like a pad of calendar pages. */
+.fure-calendar-days { grid-template-columns: minmax(min(228px, 100%), 228px); } /* same width as the Pridruži se button */
+.fure-calendar-day::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border: 2px solid var(--yellow);
+  transform: translate(11px, 13px) skewY(var(--skew));
+}
+/* Spiral binding rings along the top edge (they follow its slope). */
+.fure-calendar-day .fure-calendar-rings {
+  position: absolute;
+  top: -11px;
+  left: 9%;
+  right: 9%;
+  display: flex;
+  justify-content: space-between;
+  transform: var(--text-turn);
+  transform-origin: center center;
+}
+.fure-calendar-rings i {
+  display: block;
+  width: 13px;
+  height: 21px;
+  border: 2px solid var(--yellow);
+  border-radius: 999px;
+  background: var(--anthracite-dark);
+}
+.fure-calendar + .btn { margin-top: 4.5rem; }
+/* Little grey map next to the calendar page: slanted card background
+   like the others, map inside turned by the same -8.12deg so its
+   horizontals line up with the calendar's slanted edges. */
+.fure-calendar-row {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 5rem;
+  container-type: inline-size; /* lets the map offset use its own width */
+}
+/* The map is the box itself (no frame or inset around it), sheared by
+   the same -8.12deg so its top edge runs parallel to the calendar's.
+   On wider screens it bleeds off the right edge of the screen (the
+   banner clips it flush there) and is nudged up so its slanted top
+   edge lies on the same line as the calendar page's top edge. */
+.fure-map {
+  position: relative;
+  flex: 1 1 480px;
+  min-width: min(480px, 100%);
+  height: 171px; /* same height as the calendar page */
+  container-type: inline-size; /* for the clip-mask rise below */
+}
+/* Invisible cutting mask: the map tiles inside stay perfectly upright
+   and sharp, only the visible shape is cut into a parallelogram with
+   vertical sides (rise = map width x tan(8.12deg), via container units). */
+.fure-map-clip {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 calc(100cqw * var(--tilt-tan)), 100% 0, 100% calc(100% - 100cqw * var(--tilt-tan)), 0 100%);
+}
+@media (min-width: 641px) {
+  /* Taller map bleeding off the right edge and down to the bottom of
+     the button below; nudged up by the exact amount that puts its
+     visible slanted top edge on the same line as the calendar page's
+     top edge (map width = row width - calendar - gap + bleed). */
+  .fure-map {
+    /* Height grows with width so the bottom-left corner stays level
+       with the bottom of the button below at any screen size. */
+    height: calc(284px + (100cqw + 766px) * var(--tilt-tan));
+    margin-right: -55rem;
+    margin-bottom: -9rem;
+    margin-top: calc((100cqw + 766px) * var(--tilt-tan) * -1);
+  }
+}
+.fure-map-canvas { position: absolute; inset: 0; }
+/* Dark grey map chrome (tiles already dark; only the pin is yellow). */
+.leaflet-container { background: #2b2b2b; font-family: inherit; }
+/* Grey canvas tiles (Esri World Gray, no API key needed), darkened and
+   contrast-boosted toward a dark-mode look; the SVG matrix also pulls
+   blue-ish water (the river) darker than the land around it. */
+.leaflet-tile-pane { filter: url(#fure-map-darken) brightness(.55) contrast(1.2); }
+/* Yellow location name beside the pin. */
+.fure-map-label {
+  transition: opacity .18s ease; /* label fades when swapping text on pin hover */
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  color: var(--yellow);
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: .85rem;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .85);
+}
+.fure-map-label::before { display: none; }
+.leaflet-control-attribution { background: rgba(24, 24, 24, .75) !important; color: #8a8a8a !important; font-size: 9px !important; }
+.leaflet-control-attribution a { color: #a8a8a8 !important; }
+.leaflet-bar a { background: #2b2b2b !important; color: #ddd !important; border-bottom-color: #444 !important; }
+.fure-map-pin-wrap { background: transparent; border: 0; }
+.fure-map-pin2 {
+  display: block;
+  position: relative;
+  width: 22px;
+  height: 22px;
+  background: var(--yellow);
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .5);
+}
+.fure-map-pin2::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: var(--anthracite-dark);
+}
+/* Directions button as a native Leaflet map control (bottom-left,
+   part of the map itself): yellow diamond with the turn arrow. */
+.fure-calendar-day span {
+  display: block;
+  transform: var(--text-turn);
+  transform-origin: center center;
+}
+.fure-calendar-dow {
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--yellow);
+}
+.fure-calendar-date {
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 2rem;
+  line-height: 1.25;
+  color: var(--yellow);
+}
+.fure-calendar-meta {
+  margin-top: 0.45rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--yellow);
+}
+.fure-calendar-day.is-saturday .fure-calendar-dow,
+.fure-calendar-day.is-saturday .fure-calendar-date,
+.fure-calendar-day.is-saturday .fure-calendar-meta { color: var(--anthracite-dark); }
+@media (max-width: 640px) {
+  .teacher { flex-direction: column; align-items: flex-start; }
+  .teacher-photo { order: 0; margin-top: -5rem; --teacher-photo-w: 210px; } /* photo back on top when stacked, still lifted over the edge */
+  .teacher-photo img { height: 260px; }
+  .teacher-photo-shadow { clip-path: polygon(0 19.6%, 100% 8.1%, 100% 100%, 0 100%); }
+}
+/* Wide screens only: shift the whole Šola body content (lead text, coach
+   card, details, button) a bit to the right. The banner background itself
+   does not move. Narrow and mobile layouts are unchanged. */
+@media (min-width: 1100px) {
+  #sola .banner-inner { position: relative; left: 4rem; }
+  /* Coach photo nudged right away from the text, but only part-way: with
+     the grey background extended 3rem on the right (as before), this
+     offset makes the text-to-photo gap equal to the photo-to-background-
+     edge gap. Text position does not change. */
+  .teacher-photo { position: relative; left: 1.625rem; }
+  .teacher::before { right: -3rem; }
 }
 
 /* Key-fact cards: skewed background shape, straight text.
@@ -860,7 +1217,7 @@ body.menu-open .corner-logo { z-index: 115; }
 /* About-page paragraphs get the same --text-turn as .lead (flush left
    edge); the larger bottom margin keeps following content clear. */
 .band p {
-  max-width: 70ch;
+  max-width: 56ch; /* narrower than the original 70ch, cut from right (see .lead) */
   margin: 0 0 calc(1rem + min(4rem, calc(100vw * 0.07135)));
   transform: var(--text-turn);
   transform-origin: center center;
@@ -904,7 +1261,7 @@ body.menu-open .corner-logo { z-index: 115; }
   padding-left: 1.4rem;
   display: grid;
   gap: 0.75rem;
-  max-width: 70ch;
+  max-width: 56ch; /* narrower than the original 70ch, cut from right (see .lead) */
 }
 .steps li {
   transform: var(--text-turn);

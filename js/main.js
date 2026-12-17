@@ -240,4 +240,84 @@
     goTo(0);
     startAutoplay();
   });
+
+  /* ------------------------------------- fure calendar (today -> Saturday) */
+  var calendarEl = document.querySelector("[data-fure-calendar]");
+  if (calendarEl) {
+    var dayNames = ["ned", "pon", "tor", "sre", "čet", "pet", "sob"];
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+    var daysUntilSaturday = (6 - today.getDay() + 7) % 7;
+    var date = new Date(today.getTime() + daysUntilSaturday * 86400000);
+    var rings = "";
+    for (var r = 0; r < 6; r++) { rings += "<i></i>"; }
+    calendarEl.innerHTML = '<li class="fure-calendar-day is-saturday">'
+      + '<span class="fure-calendar-rings" aria-hidden="true">' + rings + "</span>"
+      + '<span class="fure-calendar-dow">' + dayNames[date.getDay()] + "</span>"
+      + '<span class="fure-calendar-date">' + date.getDate() + ". " + (date.getMonth() + 1) + ".</span>"
+      + '<span class="fure-calendar-meta">10:30–14:30<br>Doživljajski most Muste</span>'
+      + "</li>";
+  }
+
+  /* ------------------------------------- fure map (OpenStreetMap, dark) */
+  var mapEl = document.querySelector("[data-fure-map]");
+  if (mapEl && window.L) {
+    var rideLocation = [46.0531875, 14.5490625]; /* 3G3X+7J Ljubljana */
+    var rideMap = L.map(mapEl, { scrollWheelZoom: true }).setView(rideLocation, 15);
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+      attribution: '&copy; <a href="https://www.esri.com">Esri</a>, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      maxZoom: 19
+    }).addTo(rideMap);
+    var rideMarker = L.marker(rideLocation, {
+      icon: L.divIcon({
+        className: "fure-map-pin-wrap",
+        html: '<span class="fure-map-pin2"></span>',
+        iconSize: [22, 22],
+        iconAnchor: [11, 21]
+      })
+    }).bindTooltip("Doživljajski most Muste", {
+      permanent: true,
+      direction: "right",
+      offset: [14, 0],
+      className: "fure-map-label"
+    }).addTo(rideMap);
+
+    /* Tapping/clicking the location pin opens Google Maps directions. */
+    rideMarker.on("click", function () {
+      window.open("https://www.google.com/maps/dir/?api=1&destination=" + rideLocation[0] + "," + rideLocation[1], "_blank");
+    });
+
+    /* Hovering the pin fades its label into "Navodila za pot". */
+    var labelTimer = null;
+    function swapLabel(text) {
+      var tip = rideMarker.getTooltip();
+      if (!tip) { return; }
+      var el = tip.getElement();
+      if (el) { el.style.opacity = "0"; }
+      clearTimeout(labelTimer);
+      labelTimer = setTimeout(function () {
+        rideMarker.setTooltipContent(text);
+        var tip2 = rideMarker.getTooltip();
+        var el2 = tip2 ? tip2.getElement() : null;
+        if (el2) { el2.style.opacity = "1"; }
+      }, 180);
+    }
+    rideMarker.on("mouseover", function () { swapLabel("Navodila za pot"); });
+    rideMarker.on("mouseout", function () { swapLabel("Doživljajski most Muste"); });
+
+    /* The map bleeds off the right edge, so its centre (the location)
+       can be off-screen. Shift the view so the pin sits about a third
+       into the visible part of the map, without needing to scroll. */
+    function placeRideLocation() {
+      var rect = mapEl.getBoundingClientRect();
+      var pinIcon = mapEl.querySelector(".fure-map-pin2");
+      if (!pinIcon) { return; }
+      var pinRect = pinIcon.getBoundingClientRect();
+      var visibleRight = Math.min(window.innerWidth, rect.right);
+      var targetX = rect.left + (visibleRight - rect.left) * 0.32;
+      rideMap.panBy([(pinRect.left + pinRect.width / 2) - targetX, 0], { animate: false });
+    }
+    placeRideLocation();
+    window.addEventListener("resize", placeRideLocation);
+  }
 })();

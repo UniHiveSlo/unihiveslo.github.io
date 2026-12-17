@@ -22,6 +22,7 @@
 
   <!-- Fonts are local files in /assets/fonts (Sleigher + Poppins), see css/styles.css. -->
 
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -52,17 +53,14 @@
       <div class="carousel" data-carousel tabindex="0" role="region" aria-roledescription="vrtiljak fotografij" aria-label="Fotografije: Šola monokolesarstva">
         <div class="carousel-viewport">
           <div class="carousel-track">
-            <figure class="carousel-slide" aria-roledescription="diapozitiv" aria-label="1 od 4">
-              <img src="https://images.unsplash.com/photo-1723236900134-63561e5832b3?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=1600&amp;h=1000" srcset="https://images.unsplash.com/photo-1723236900134-63561e5832b3?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=800&amp;h=500 800w, https://images.unsplash.com/photo-1723236900134-63561e5832b3?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=1200&amp;h=750 1200w, https://images.unsplash.com/photo-1723236900134-63561e5832b3?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=1600&amp;h=1000 1600w" sizes="100vw" width="1600" height="1000" fetchpriority="high" alt="Začasna placeholder fotografija za Šolo monokolesarstva (bo zamenjana z pravo fotografijo)">
+            <figure class="carousel-slide" aria-roledescription="diapozitiv" aria-label="1 od 3">
+              <img src="assets/img/sola/sola_monokolesarstva_hero.webp" width="1500" height="1000" fetchpriority="high" alt="Monokolesar med skokom nad monokolom na stopnicah, pogled od zgoraj">
             </figure>
             <figure class="carousel-slide" aria-hidden="true">
-              <img src="https://images.unsplash.com/photo-1763044937746-489a96193362?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=1600&amp;h=1000" srcset="https://images.unsplash.com/photo-1763044937746-489a96193362?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=800&amp;h=500 800w, https://images.unsplash.com/photo-1763044937746-489a96193362?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=1200&amp;h=750 1200w, https://images.unsplash.com/photo-1763044937746-489a96193362?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=1600&amp;h=1000 1600w" sizes="100vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Začasna placeholder fotografija za Šolo monokolesarstva (bo zamenjana z pravo fotografijo)">
+              <img src="assets/img/sola/sola_monokolesarstva_hero_2.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="Otroški monokolesar na stopnicah, pogled od spodaj">
             </figure>
             <figure class="carousel-slide" aria-hidden="true">
-              <img src="https://images.unsplash.com/photo-1778178877216-a4c15bd31a2f?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=1600&amp;h=1000" srcset="https://images.unsplash.com/photo-1778178877216-a4c15bd31a2f?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=800&amp;h=500 800w, https://images.unsplash.com/photo-1778178877216-a4c15bd31a2f?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=1200&amp;h=750 1200w, https://images.unsplash.com/photo-1778178877216-a4c15bd31a2f?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=1600&amp;h=1000 1600w" sizes="100vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Začasna placeholder fotografija za Šolo monokolesarstva (bo zamenjana z pravo fotografijo)">
-            </figure>
-            <figure class="carousel-slide" aria-hidden="true">
-              <img src="https://images.unsplash.com/photo-1547447134-cd3f5c716030?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=1600&amp;h=1000" srcset="https://images.unsplash.com/photo-1547447134-cd3f5c716030?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=800&amp;h=500 800w, https://images.unsplash.com/photo-1547447134-cd3f5c716030?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=1200&amp;h=750 1200w, https://images.unsplash.com/photo-1547447134-cd3f5c716030?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=1600&amp;h=1000 1600w" sizes="100vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Začasna placeholder fotografija za Šolo monokolesarstva (bo zamenjana z pravo fotografijo)">
+              <img src="assets/img/sola/sola_monokolesarstva_hero_3.webp" width="1920" height="1280" loading="lazy" decoding="async" alt="Nočni zaporedni skoki monokolesarja na podstavek pod drevesom">
             </figure>
           </div>
         </div>
@@ -74,14 +72,26 @@
 
       <div class="banner banner--anthracite">
         <div class="banner-inner reveal">
-          <p class="lead">Prvi koraki na enem kolesu — ali že gladka vožnja naprej? Pri Šoli monokolesarstva se učimo korak za korakom: varno, v svojem tempu in ob podpori skupine. Prideš takšen, kot si; odideš z novim gibanjem, novimi triki in nasmehom.</p>
-          <ul class="facts">
-            <li><strong>Za koga</strong><span>Začetniki in naprednejši kolesarji</span></li>
-            <li><strong>Kdaj in kje</strong><span>[PLACEHOLDER: termin in lokacija]</span></li>
-            <li><strong>Kaj prinesti</strong><span>[PLACEHOLDER: kaj prinesti na vadbo]</span></li>
-            <li><strong>Prijava</strong><span>[PLACEHOLDER: način prijave]</span></li>
-          </ul>
-          <a class="btn" href="#kontakt"><span>Prijavi se</span></a>
+          <p class="lead">Naša monošola je varen in zabaven prostor, kjer bodo vaši otroci lahko širili meje svojega ravnotežja, bistrili svoje možgane z motoričnimi izzivi in se pri tem dodobra razgibali. Skupaj se je vedno bolje in zabavneje učiti, zato ne oklevaj, pridruži se nam!<br><a href="https://forms.gle/pxamjWbXihasNDb69" target="_blank" rel="noopener">Prijave so odprte!</a></p>
+          <a class="btn" href="https://forms.gle/pxamjWbXihasNDb69" target="_blank" rel="noopener"><span>Prijavi se</span></a>
+          <div class="teacher">
+            <figure class="teacher-photo"><span class="teacher-photo-shadow" aria-hidden="true"></span><img src="assets/img/sola/coach.webp" width="500" height="750" alt="Trener monokolesarstva v rumeni majici UniHive"></figure>
+            <div class="teacher-text">
+              <h3>Tim Kropivšek</h3>
+              <p>Sem urbani in gorski monokolesar in ustanovitelj športnega društva UniHive. Imam več kot 17-let izkušenj v disciplinah Street (triki v skateparku), Trial (premagovanje ovir s skoki) in Muni (gorsko monokolesarjenje) in Flatland (triki na ravnih tleh). Tekom moje monokolesarske kariere sem se dodobra povezal s prijetno mednarodno skupnostjo voznikov in voznic iz tujih klubov. Z našo ekipo se udeležujem evropskih in svetovnih prvenstev, kjer se v tekmovanjih lahko preizkusijo tudi naši člani.</p>
+            </div>
+          </div>
+          <div class="sola-details">
+            <section class="sola-detail">
+              <h3>Komu je namenjena?</h3>
+              <p>Monošola je namenjena otrokom od 7 do 14 let in mladim do 30. leta starosti neglede na spol. Dobrodošel je vsakdo, neglede na predznanje, občutek ranvotežja ali siceršnjo športno kondicijo. Če se želite prepričati, da je monošola prava za vas, nas pridite pogledat na brezplačno sobotno furo!</p>
+            </section>
+            <section class="sola-detail">
+              <h3>Cena monošole</h3>
+              <p>Za vodenih 8 šolskih ur (4 treningi po 2 šolski uri, 1x na teden) je cena 66€ na mesec. V 66€ je všteta tudi izposoja monokolesa, servis (brez nadomestnih delov), štartnine vseh UniHive tekmovanj in povabilo na vse brezplačne skupne vožnje v mestu, ki jih organiziramo z namenom, da se slovenska monokolesarska skupnost poveže še na globlji ravni in se še hitreje zgradijo nova prijateljstva. Potrebna je tudi včlanitev v društvo, ki pa znaša 50€ letno.</p>
+            </section>
+          </div>
+          <a class="btn" href="https://forms.gle/pxamjWbXihasNDb69" target="_blank" rel="noopener"><span>Prijavi se</span></a>
         </div>
       </div>
     </section>
@@ -92,16 +102,16 @@
         <div class="carousel-viewport">
           <div class="carousel-track">
             <figure class="carousel-slide" aria-roledescription="diapozitiv" aria-label="1 od 4">
-              <img src="https://images.unsplash.com/photo-1785975890568-61fcf32aeedf?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=1600&amp;h=1000" srcset="https://images.unsplash.com/photo-1785975890568-61fcf32aeedf?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=800&amp;h=500 800w, https://images.unsplash.com/photo-1785975890568-61fcf32aeedf?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=1200&amp;h=750 1200w, https://images.unsplash.com/photo-1785975890568-61fcf32aeedf?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=1600&amp;h=1000 1600w" sizes="100vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Začasna placeholder fotografija za Sobotne skupne fure (bo zamenjana z pravo fotografijo)">
+              <img src="assets/img/fure/sobotne_skupne_fure_hero.webp" width="2048" height="1365" loading="lazy" decoding="async" alt="Skupina monokolesarjev z monokoli dvignjenimi nad glavo na stopnicah">
             </figure>
             <figure class="carousel-slide" aria-hidden="true">
-              <img src="https://images.unsplash.com/photo-1628549575837-614973afa6e7?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=1600&amp;h=1000" srcset="https://images.unsplash.com/photo-1628549575837-614973afa6e7?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=800&amp;h=500 800w, https://images.unsplash.com/photo-1628549575837-614973afa6e7?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=1200&amp;h=750 1200w, https://images.unsplash.com/photo-1628549575837-614973afa6e7?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=1600&amp;h=1000 1600w" sizes="100vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Začasna placeholder fotografija za Sobotne skupne fure (bo zamenjana z pravo fotografijo)">
+              <img src="assets/img/fure/sobotne_skupne_fure_hero_2.webp" width="1200" height="900" loading="lazy" decoding="async" alt="Skupina monokolesarjev pred velikimi kipi">
             </figure>
             <figure class="carousel-slide" aria-hidden="true">
-              <img src="https://images.unsplash.com/photo-1657472003964-406d66da4280?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=1600&amp;h=1000" srcset="https://images.unsplash.com/photo-1657472003964-406d66da4280?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=800&amp;h=500 800w, https://images.unsplash.com/photo-1657472003964-406d66da4280?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=1200&amp;h=750 1200w, https://images.unsplash.com/photo-1657472003964-406d66da4280?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=1600&amp;h=1000 1600w" sizes="100vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Začasna placeholder fotografija za Sobotne skupne fure (bo zamenjana z pravo fotografijo)">
+              <img src="assets/img/fure/sobotne_skupne_fure_hero_4.webp" width="1500" height="1000" loading="lazy" decoding="async" alt="Monokolesar z dvema otrokoma na monokolih, pogled od spodaj">
             </figure>
             <figure class="carousel-slide" aria-hidden="true">
-              <img src="https://images.unsplash.com/photo-1782797106554-a288a90cf106?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=1600&amp;h=1000" srcset="https://images.unsplash.com/photo-1782797106554-a288a90cf106?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=800&amp;h=500 800w, https://images.unsplash.com/photo-1782797106554-a288a90cf106?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=1200&amp;h=750 1200w, https://images.unsplash.com/photo-1782797106554-a288a90cf106?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=1600&amp;h=1000 1600w" sizes="100vw" width="1600" height="1000" loading="lazy" decoding="async" alt="Začasna placeholder fotografija za Sobotne skupne fure (bo zamenjana z pravo fotografijo)">
+              <img src="assets/img/fure/sobotne_skupne_fure_hero_5.webp" width="1200" height="900" loading="lazy" decoding="async" style="object-position: 50% calc(50% + 50px)" alt="Skupina monokolesarjev ob betonskem bloku, monokolo v ospredju">
             </figure>
           </div>
         </div>
@@ -113,13 +123,31 @@
 
       <div class="banner banner--anthracite-dark">
         <div class="banner-inner reveal">
-          <p class="lead">Sobota je za monokolo in skupino. Skupaj odpeljemo že znane poti in odkrivamo nove — v tempu, ki ga zmoremo vsi, s postanki za klepet, fotografijo in še en krog za ovinkom.</p>
-          <ul class="facts">
-            <li><strong>Za koga</strong><span>[PLACEHOLDER: komu so fure namenjene]</span></li>
-            <li><strong>Zborno mesto</strong><span>[PLACEHOLDER: kraj in ura zbora]</span></li>
-            <li><strong>Težavnost</strong><span>[PLACEHOLDER: dolžina in težavnost]</span></li>
-            <li><strong>Oprema</strong><span>[PLACEHOLDER: priporočena oprema]</span></li>
-          </ul>
+          <p class="lead">Sobote so za monokolesarjenje! Unihive že vsako soboto več kot eno leto organiziramo brezplačne sobotne fure, ki niso le polne izzov in zabave, ampak tudi gradijo nerazdružljiva prijateljstva. Iz njih boste odšli nasmejani, z višjimi skoki in novimi triki. Te že ma, da se nam pridružiš?</p>
+          <a class="btn" href="#kontakt"><span>Pridruži se</span></a>
+          <div class="teacher">
+            <figure class="teacher-photo"><span class="teacher-photo-shadow" aria-hidden="true"></span><img src="assets/img/fure/lov_na_zaklad.webp" width="1536" height="2048" style="object-position: 50% 85%" alt="Udeleženci sobotne fure med popravilom monokola, pogled od zgoraj"></figure>
+            <div class="teacher-text">
+              <h3>Brezplačno?</h3>
+              <p>Ja! Sobotne skupne fure so brezplačne in organizirane tako, da se jih lahko udeleži prav vsak; na eni strani tisti vešči zahtevnih trikov in skokov, na drugi pa popolni začetniki, ki se z monokolesom še niso spoznali. Fure se največkrat odvijajo v Ljubljani na Trgu Republike, v severnem mestnem parku, skateparku Tivoli in v skateparku pod Fabijanijevim mostom pri Cukrarni.</p>
+            </div>
+          </div>
+          <div class="sola-details">
+            <section class="sola-detail">
+              <h3>Kaj potrebujem?</h3>
+              <p>Potrebuješ le svojo lastno čelado, primerno obutev in obilico veselja. In brez skrbi, če monokolesa nimaš, ti ga pripeljemo mi!</p>
+            </section>
+          </div>
+          <div class="fure-calendar">
+            <h3 class="fure-calendar-title">Naslednja skupna fura bo:</h3>
+            <div class="fure-calendar-row">
+              <ul class="fure-calendar-days" data-fure-calendar></ul>
+              <div class="fure-map" role="region" aria-label="Zemljevid lokacije: Doživljajski most Muste">
+                <div class="fure-map-clip"><div class="fure-map-canvas" data-fure-map></div></div>
+                <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="fure-map-darken"><feColorMatrix type="matrix" values="0.35 0.35 -0.15 0 0  0.35 0.35 -0.15 0 0  0.35 0.35 -0.15 0 0  0 0 0 1 0"></feColorMatrix></filter></svg>
+              </div>
+            </div>
+          </div>
           <a class="btn" href="#kontakt"><span>Pridruži se</span></a>
         </div>
       </div>
@@ -152,13 +180,25 @@
 
       <div class="banner banner--anthracite">
         <div class="banner-inner reveal">
-          <p class="lead">Monokolo prinese gibanje, ravnotežje in malo cirkuškega utripa — tudi tja, kjer ga nihče ne pričakuje. Nastopimo in delimo znanje na dogodkih, v šolah in pred organizacijami, ki si želijo nekaj drugačnega.</p>
-          <ul class="facts">
-            <li><strong>Za koga</strong><span>Šole, dogodki in organizacije</span></li>
-            <li><strong>Program</strong><span>[PLACEHOLDER: vrste nastopov in delavnic]</span></li>
-            <li><strong>Rezervacija</strong><span>[PLACEHOLDER: kako nas povabiti]</span></li>
-            <li><strong>Reference</strong><span>[PLACEHOLDER: reference]</span></li>
-          </ul>
+          <p class="lead">Želite na svojem dogodku nekaj res posebnega? Z monokoli prinesemo energijo, spretne trike in skoke, ki takoj pritegnejo poglede — naj bo to na festivalu, šolskem dnevu, mestni prireditvi ali team buildingu.</p>
+          <a class="btn" href="#kontakt"><span>Povabi nas</span></a>
+          <div class="teacher">
+            <figure class="teacher-photo"><span class="teacher-photo-shadow" aria-hidden="true"></span><img src="https://images.unsplash.com/photo-1725451045490-3e65d85b2b5a?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=600&amp;h=750" width="600" height="750" alt="Začasna črno-bela fotografija nastopa z monokolom (bo zamenjana s pravo fotografijo)"></figure>
+            <div class="teacher-text">
+              <h3>Nastopi v živo</h3>
+              <p>Naša ekipa poskrbi za dinamičen nastop z atraktivnimi triki, premagovanjem ovir in veliko interakcije z občinstvom. Ne potrebujemo velikega odra — dovolj je kos ravne površine, za vse ostalo pa poskrbimo mi.</p>
+            </div>
+          </div>
+          <div class="sola-details">
+            <section class="sola-detail">
+              <h3>Delavnice za vse starosti</h3>
+              <p>Po nastopu ali povsem samostojno izvedemo tudi delavnico monokolesarstva, kjer se lahko obiskovalci sami preizkusijo na enem kolesu. Monokola prinesemo s seboj, pod vodstvom naših izkušenih članov pa prvi obrati hitro postanejo prava zabava — za otroke, mlade in odrasle.</p>
+            </section>
+            <section class="sola-detail">
+              <h3>Kako nas povabiti?</h3>
+              <p>Pišite nam in na kratko opišite svoj dogodek, predviden termin in lokacijo. Skupaj bomo našli najboljšo kombinacijo nastopa ali delavnice, ki se bo lepo ujela z vašim programom.</p>
+            </section>
+          </div>
           <a class="btn" href="#kontakt"><span>Povabi nas</span></a>
         </div>
       </div>
@@ -203,6 +243,7 @@
     </style>
   </noscript>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
   <script src="js/main.js" defer></script>
 </body>
 </html>
