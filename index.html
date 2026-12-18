@@ -9,14 +9,21 @@
   <meta name="theme-color" content="#242424">
   <meta name="color-scheme" content="dark">
 
-  <!-- Open Graph (partial — og:image uses a temporary placeholder photo for now) -->
+  <!-- Open Graph + Twitter card -->
   <meta property="og:type" content="website">
   <meta property="og:locale" content="sl_SI">
   <meta property="og:site_name" content="UniHive">
   <meta property="og:title" content="UniHive — monokolesarstvo">
   <meta property="og:description" content="Šola monokolesarstva, sobotne skupne fure ter nastopi in delavnice.">
   <meta property="og:url" content="https://unihive.si/">
-  <meta property="og:image" content="https://images.unsplash.com/photo-1559585198-8c2694b5d132?q=80&amp;fit=crop&amp;sat=-100&amp;auto=format&amp;w=1200&amp;h=630">
+  <meta property="og:image" content="https://unihive.si/assets/img/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="UniHive monokolesarji na skupni furi">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="UniHive — monokolesarstvo">
+  <meta name="twitter:description" content="Šola monokolesarstva, sobotne skupne fure ter nastopi in delavnice.">
+  <meta name="twitter:image" content="https://unihive.si/assets/img/og-image.jpg">
 
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon/favicon-32x32.png">
@@ -27,6 +34,48 @@
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="css/styles.css">
+
+  <!-- Structured data: organisation + website (helps Google show UniHive for brand searches) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://unihive.si/#organization",
+        "name": "UniHive",
+        "legalName": "Športno društvo za ekstremno monokolesarstvo UniHive",
+        "url": "https://unihive.si/",
+        "logo": "https://unihive.si/assets/img/favicon/favicon-02.png",
+        "image": "https://unihive.si/assets/img/og-image.jpg",
+        "description": "Slovensko društvo za monokolesarstvo: šola monokolesarstva, sobotne skupne fure ter nastopi in delavnice.",
+        "email": "team.unihve@gmail.com",
+        "telephone": "+386 51 215 442",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Pražakova ulica 20",
+          "addressLocality": "Ljubljana",
+          "postalCode": "1000",
+          "addressCountry": "SI"
+        },
+        "sameAs": [
+          "https://www.instagram.com/unihive.slovenia/",
+          "https://www.facebook.com/unihive.slovenia",
+          "https://www.youtube.com/@unihive.slovenia",
+          "https://www.tiktok.com/@unihive.slovenia"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://unihive.si/#website",
+        "url": "https://unihive.si/",
+        "name": "UniHive",
+        "publisher": { "@id": "https://unihive.si/#organization" },
+        "inLanguage": "sl-SI"
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <a class="skip-link" href="#main">Preskoči na vsebino</a>
