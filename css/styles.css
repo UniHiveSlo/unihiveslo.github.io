@@ -843,6 +843,14 @@ body.menu-open .corner-logo { z-index: 115; }
   background: var(--anthracite-dark);
 }
 .fure-calendar + .btn { margin-top: 4.5rem; }
+
+/* Cancelled ride (weather): greyed-out calendar + map; the rain icon
+   stays much darker than the grey calendar page. */
+.fure-calendar-day.is-saturday::before { background: #6e6e6e; border-color: #6e6e6e; }
+.fure-calendar-day::after { border-color: #6e6e6e; }
+.fure-calendar-rings i { border-color: #6e6e6e; }
+.fure-calendar-rain { display: block; width: 2.1rem; height: 2.1rem; margin: 0.45rem auto 0.65rem; color: #161616; }
+.fure-map { opacity: 0.55; }
 /* Little grey map next to the calendar page: slanted card background
    like the others, map inside turned by the same -8.12deg so its
    horizontals line up with the calendar's slanted edges. */

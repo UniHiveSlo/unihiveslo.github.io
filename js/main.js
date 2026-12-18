@@ -251,11 +251,12 @@
     var date = new Date(today.getTime() + daysUntilSaturday * 86400000);
     var rings = "";
     for (var r = 0; r < 6; r++) { rings += "<i></i>"; }
+    var rainIcon = '<svg class="fure-calendar-rain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="m9.2 22 3-7"/><path d="m9 13-3 7"/><path d="m17 13-3 7"/></svg>';
     calendarEl.innerHTML = '<li class="fure-calendar-day is-saturday">'
       + '<span class="fure-calendar-rings" aria-hidden="true">' + rings + "</span>"
       + '<span class="fure-calendar-dow">' + dayNames[date.getDay()] + "</span>"
       + '<span class="fure-calendar-date">' + date.getDate() + ". " + (date.getMonth() + 1) + ".</span>"
-      + '<span class="fure-calendar-meta">10:30–14:30<br>Doživljajski most Muste</span>'
+      + '<span class="fure-calendar-meta">' + rainIcon + 'Fura zaradi<br>slabega vremena odpade.</span>'
       + "</li>";
   }
 
@@ -268,56 +269,6 @@
       attribution: '&copy; <a href="https://www.esri.com">Esri</a>, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       maxZoom: 19
     }).addTo(rideMap);
-    var rideMarker = L.marker(rideLocation, {
-      icon: L.divIcon({
-        className: "fure-map-pin-wrap",
-        html: '<span class="fure-map-pin2"></span>',
-        iconSize: [22, 22],
-        iconAnchor: [11, 21]
-      })
-    }).bindTooltip("Doživljajski most Muste", {
-      permanent: true,
-      direction: "right",
-      offset: [14, 0],
-      className: "fure-map-label"
-    }).addTo(rideMap);
-
-    /* Tapping/clicking the location pin opens Google Maps directions. */
-    rideMarker.on("click", function () {
-      window.open("https://www.google.com/maps/dir/?api=1&destination=" + rideLocation[0] + "," + rideLocation[1], "_blank");
-    });
-
-    /* Hovering the pin fades its label into "Navodila za pot". */
-    var labelTimer = null;
-    function swapLabel(text) {
-      var tip = rideMarker.getTooltip();
-      if (!tip) { return; }
-      var el = tip.getElement();
-      if (el) { el.style.opacity = "0"; }
-      clearTimeout(labelTimer);
-      labelTimer = setTimeout(function () {
-        rideMarker.setTooltipContent(text);
-        var tip2 = rideMarker.getTooltip();
-        var el2 = tip2 ? tip2.getElement() : null;
-        if (el2) { el2.style.opacity = "1"; }
-      }, 180);
-    }
-    rideMarker.on("mouseover", function () { swapLabel("Navodila za pot"); });
-    rideMarker.on("mouseout", function () { swapLabel("Doživljajski most Muste"); });
-
-    /* The map bleeds off the right edge, so its centre (the location)
-       can be off-screen. Shift the view so the pin sits about a third
-       into the visible part of the map, without needing to scroll. */
-    function placeRideLocation() {
-      var rect = mapEl.getBoundingClientRect();
-      var pinIcon = mapEl.querySelector(".fure-map-pin2");
-      if (!pinIcon) { return; }
-      var pinRect = pinIcon.getBoundingClientRect();
-      var visibleRight = Math.min(window.innerWidth, rect.right);
-      var targetX = rect.left + (visibleRight - rect.left) * 0.32;
-      rideMap.panBy([(pinRect.left + pinRect.width / 2) - targetX, 0], { animate: false });
-    }
-    placeRideLocation();
-    window.addEventListener("resize", placeRideLocation);
+    /* No pin while the ride is cancelled (weather) - map stays greyed out. */
   }
 })();
