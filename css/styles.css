@@ -335,6 +335,20 @@ body.is-scrolled.menu-open .menu-toggle { transform: scale(1); }
   pointer-events: auto;
   transition: opacity 0.5s ease-in-out, visibility 0s;
 }
+.site-menu-title {
+  margin: 0 0 1.35rem;
+  color: var(--yellow);
+  font-family: var(--font-title);
+  font-size: clamp(1.55rem, 4.4vw, 3.5rem);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.05;
+  letter-spacing: 0.005em;
+  text-align: right;
+  text-transform: uppercase;
+  transform: var(--text-turn);
+  transform-origin: right center;
+}
 .site-menu ul {
   list-style: none;
   margin: 0;
@@ -347,22 +361,20 @@ body.is-scrolled.menu-open .menu-toggle { transform: scale(1); }
 }
 .site-menu a {
   display: inline-block;
-  color: var(--yellow);
-  font-family: var(--font-title);
-  font-size: clamp(1.55rem, 4.4vw, 3.5rem);
-  font-weight: 400;
+  color: var(--paper);
+  font-family: var(--font-body);
+  font-size: clamp(1.2rem, 2.1vw, 1.7rem);
+  font-weight: 500;
   font-style: italic;
-  line-height: 1.05;
-  letter-spacing: 0.005em;
+  line-height: 1.15;
   text-align: right;
   text-decoration: none;
-  text-transform: uppercase;
   transform: var(--text-turn);
   transform-origin: right center;
 }
 .site-menu a:hover,
 .site-menu a:focus-visible,
-.site-menu a[aria-current="page"] { color: var(--paper); }
+.site-menu a[aria-current="page"] { color: var(--yellow); text-decoration: underline; }
 .site-menu-later { margin-top: 1.35rem; }
 body.menu-open { overflow: hidden; }
 /* The corner logo stays visible above the open menu (menu is z-index 110). */
@@ -424,6 +436,8 @@ body.menu-open .corner-logo { z-index: 115; }
   height: 100%;
   object-fit: cover;
 }
+/* A one-photo carousel needs no arrows. */
+.carousel:has(> .carousel-viewport > .carousel-track > .carousel-slide:only-child) .carousel-btn { display: none; }
 /* Yellow seam stripes removed around the carousels/banners (per revision):
    the yellow title ribbon on the seam is the border now. The footer keeps
    its seam stripe, skewed so its edges stay parallel to the 8.12deg seam. */
@@ -560,6 +574,11 @@ body.menu-open .corner-logo { z-index: 115; }
   justify-content: center;
   padding: 0 clamp(1rem, 4vw, 3rem);
   background: var(--yellow);
+  /* UniHive monogram pattern (darker yellow) tiled inside the ribbon;
+     the clip-path below keeps it inside the banner shape. */
+  background-image: url("../assets/img/pattern_for_yellow_banners-02-02.png");
+  background-repeat: repeat;
+  background-size: 40px 40px;
   /* TL -> TR -> BR -> BL: top/bottom edges at 8.12deg, left end cut
      diagonally (BL sits --ribbon-end to the right of TL). */
   clip-path: polygon(
@@ -568,6 +587,8 @@ body.menu-open .corner-logo { z-index: 115; }
     100% var(--ribbon-thick),
     var(--ribbon-end) calc(100% - var(--ribbon-end) * var(--tilt-tan))
   );
+  /* Slight soft shadow following the ribbon shape (works with clip-path). */
+  filter: drop-shadow(0 0.6rem 0.8rem rgba(0, 0, 0, 0.5));
   color: var(--anthracite-dark);
   font-family: var(--font-title);
   font-size: var(--title-size);
@@ -640,6 +661,9 @@ body.menu-open .corner-logo { z-index: 115; }
   margin-top: 3rem; /* clears the turned lead paragraph's dipped left end */
   padding: 2.75rem 1.75rem; /* taller card background; text starts lower */
 }
+/* Nastopi card only: a bit taller downward so the photo clears the box's
+   bottom edge instead of almost touching it. */
+#nastopi .teacher { padding-bottom: 4.75rem; }
 .teacher::before {
   content: "";
   position: absolute;
@@ -1051,11 +1075,11 @@ body.menu-open .corner-logo { z-index: 115; }
   max-width: 1200px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 1.2fr 1fr 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 2.5rem;
 }
 .footer-logo {
-  margin: 0 0 0.5rem;
+  margin: 0 0 1.15rem;
   color: var(--yellow);
   font-family: var(--font-head);
   font-size: 2.6rem;
@@ -1081,6 +1105,12 @@ body.menu-open .corner-logo { z-index: 115; }
   text-transform: uppercase;
   transform: var(--text-turn);
   transform-origin: center center;
+}
+.footer-title-sleigher {
+  font-family: var(--font-title);
+  font-size: 1.9rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
 }
 .footer-about-link {
   position: relative;
@@ -1119,6 +1149,9 @@ body.menu-open .corner-logo { z-index: 115; }
   transform-origin: center center;
 }
 .placeholder { color: var(--yellow); font-weight: 600; }
+.footer-contact-line a { color: var(--yellow); font-weight: 600; text-decoration: none; }
+.footer-contact-line a:hover { text-decoration: underline; }
+.steps a { color: var(--yellow); font-weight: 600; }
 
 .social-list,
 .footer-nav {
@@ -1129,11 +1162,21 @@ body.menu-open .corner-logo { z-index: 115; }
   flex-direction: column;
   gap: 0.9rem;
 }
+.social-list { flex-direction: row; gap: 0.7rem; }
+/* The chips' skewed parallelogram backgrounds step down at every seam
+   (each top edge rises 8.12deg, then drops). Lift each following chip by
+   one pitch x tan(8.12deg) so the four top edges form one clean line. */
+.social-list li:nth-child(2) { transform: translateY(calc(-1 * 3.7rem * var(--tilt-tan))); }
+.social-list li:nth-child(3) { transform: translateY(calc(-2 * 3.7rem * var(--tilt-tan))); }
+.social-list li:nth-child(4) { transform: translateY(calc(-3 * 3.7rem * var(--tilt-tan))); }
 .social-list a {
   position: relative;
   isolation: isolate;
-  display: inline-block;
-  padding: 0.6rem 1.15rem;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
   font-weight: 500;
   color: var(--paper);
   text-decoration: none;
@@ -1158,6 +1201,16 @@ body.menu-open .corner-logo { z-index: 115; }
 }
 .social-list a .social-text > span { margin-left: 0.35em; }
 
+.social-icon {
+  display: block;
+  width: 1.45rem;
+  height: 1.45rem;
+  color: var(--yellow);
+  transform: rotate(-8.12deg);
+  transition: color 0.25s ease;
+}
+.social-list a:hover .social-icon { color: var(--paper); }
+
 .footer-nav li {
   transform: var(--text-turn);
   transform-origin: center center;
@@ -1173,6 +1226,19 @@ body.menu-open .corner-logo { z-index: 115; }
   transform: var(--text-turn);
   transform-origin: center center;
 }
+
+/* Footer text blocks: pivot the turn at their left edge. With a centre
+   pivot, a wide block's left-aligned text is pushed far down/up (by
+   half the block width x tan(8.12deg)), which made the UniHive wordmark
+   collide with the society name and the e-mail line with the first
+   social chip once the columns stack. */
+.footer-logo,
+.footer-name,
+.footer-title,
+.footer-contact-line,
+.footer-nav li,
+.footer-legal,
+.social-list a .social-text { transform-origin: left center; }
 
 /* ------------------------------------------------------ about page bits */
 .page-head {
@@ -1308,6 +1374,10 @@ body.menu-open .corner-logo { z-index: 115; }
 /* ------------------------------------------------------------ responsive */
 @media (max-width: 1024px) {
   .footer-inner { grid-template-columns: 1fr; }
+  /* Stacked footer: the rotated UniHive wordmark needs more air above
+     the society name, or its dipped left end touches the subtitle. */
+  .footer-logo { font-size: 2.1rem; margin-bottom: 1.1rem; }
+  .footer-name { margin-bottom: 1.5rem; }
 }
 
 @media (max-width: 640px) {
@@ -1320,6 +1390,7 @@ body.menu-open .corner-logo { z-index: 115; }
   }
   .facts { grid-template-columns: 1fr; }
   .carousel-btn { font-size: 2.3rem; }
+  .footer-logo { font-size: 1.8rem; }
 }
 
 /* ------------------------------------------------------ reduced motion */
